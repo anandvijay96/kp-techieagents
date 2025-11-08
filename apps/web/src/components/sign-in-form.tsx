@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import z from "zod";
 import Loader from "./loader";
@@ -128,10 +128,10 @@ export default function SignInForm({
 			<div className="mt-4 text-center">
 				<Button
 					variant="link"
-					onClick={onSwitchToSignUp}
-					className="text-indigo-600 hover:text-indigo-800"
+					asChild
+					className="text-primary hover:text-primary/80"
 				>
-					Need an account? Sign Up
+					<Link to="/signup">Need an account? Sign Up</Link>
 				</Button>
 			</div>
 		</div>
