@@ -1,16 +1,22 @@
-import { createFileRoute, Outlet, redirect, Link, useLocation } from "@tanstack/react-router";
-import { getUser } from "@/functions/get-user";
-import { Navigation } from "@/components/navigation";
-import { cn } from "@/lib/utils";
 import {
-	LayoutDashboard,
-	Users,
+	createFileRoute,
+	Link,
+	Outlet,
+	redirect,
+	useLocation,
+} from "@tanstack/react-router";
+import {
+	BarChart3,
 	FileCheck,
 	FolderTree,
-	BarChart3,
-	Shield,
+	LayoutDashboard,
 	Settings,
+	Shield,
+	Users,
 } from "lucide-react";
+import { Navigation } from "@/components/navigation";
+import { getUser } from "@/functions/get-user";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
 	component: AdminLayout,
@@ -85,14 +91,14 @@ function AdminLayout() {
 
 			<div className="flex pt-16">
 				{/* Sidebar */}
-				<aside className="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 border-r border-border bg-card">
+				<aside className="fixed top-16 left-0 h-[calc(100vh-4rem)] w-64 border-border border-r bg-card">
 					<div className="p-6">
 						<div className="mb-6">
-							<h2 className="text-lg font-semibold flex items-center gap-2">
-								<Shield className="w-5 h-5 text-primary" />
+							<h2 className="flex items-center gap-2 font-semibold text-lg">
+								<Shield className="h-5 w-5 text-primary" />
 								Admin Panel
 							</h2>
-							<p className="text-sm text-muted-foreground mt-1">
+							<p className="mt-1 text-muted-foreground text-sm">
 								Platform management
 							</p>
 						</div>
@@ -107,13 +113,13 @@ function AdminLayout() {
 										key={item.href}
 										to={item.href}
 										className={cn(
-											"flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+											"flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-sm transition-colors",
 											isActive
 												? "bg-primary text-primary-foreground"
-												: "text-muted-foreground hover:bg-accent hover:text-foreground"
+												: "text-muted-foreground hover:bg-accent hover:text-foreground",
 										)}
 									>
-										<Icon className="w-4 h-4" />
+										<Icon className="h-4 w-4" />
 										{item.title}
 									</Link>
 								);
@@ -123,7 +129,7 @@ function AdminLayout() {
 				</aside>
 
 				{/* Main Content */}
-				<main className="flex-1 ml-64 p-8">
+				<main className="ml-64 flex-1 p-8">
 					<Outlet />
 				</main>
 			</div>

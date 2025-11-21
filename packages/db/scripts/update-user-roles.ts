@@ -3,9 +3,9 @@
  * Run this after adding the role column to the user table
  */
 
+import { eq } from "drizzle-orm";
 import { db } from "../src/index";
 import { user } from "../src/schema/auth";
-import { eq } from "drizzle-orm";
 
 async function updateUserRoles() {
 	console.log("🔄 Updating user roles...");
@@ -13,7 +13,7 @@ async function updateUserRoles() {
 	try {
 		// Get all users
 		const users = await db.select().from(user);
-		
+
 		console.log(`Found ${users.length} users`);
 
 		// Update each user
@@ -21,12 +21,9 @@ async function updateUserRoles() {
 			// Set role to ENGINEER for testing
 			// In production, you'd determine this based on user data
 			const role = "ENGINEER"; // Default to ENGINEER for now
-			
-			await db
-				.update(user)
-				.set({ role })
-				.where(eq(user.id, u.id));
-			
+
+			await db.update(user).set({ role }).where(eq(user.id, u.id));
+
 			console.log(`✅ Updated user ${u.email} to role: ${role}`);
 		}
 

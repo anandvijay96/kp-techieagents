@@ -1,9 +1,9 @@
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface ArrayInputProps {
 	label: string;
@@ -68,31 +68,31 @@ export function ArrayInput({
 					onBlur={onBlur}
 				/>
 				<Button type="button" onClick={handleAdd} size="icon">
-					<Plus className="w-4 h-4" />
+					<Plus className="h-4 w-4" />
 				</Button>
 			</div>
 			{value.length > 0 && (
-				<div className="flex flex-wrap gap-2 mt-2">
+				<div className="mt-2 flex flex-wrap gap-2">
 					{value.map((item) => (
 						<Badge key={item} variant="secondary" className="gap-1">
 							{item}
 							<button
 								type="button"
 								onClick={() => handleRemove(item)}
-								className="hover:bg-destructive/20 rounded-full p-0.5"
+								className="rounded-full p-0.5 hover:bg-destructive/20"
 							>
-								<X className="w-3 h-3" />
+								<X className="h-3 w-3" />
 							</button>
 						</Badge>
 					))}
 				</div>
 			)}
 			{maxItems && (
-				<p className="text-xs text-muted-foreground">
+				<p className="text-muted-foreground text-xs">
 					{value.length}/{maxItems} items
 				</p>
 			)}
-			{error && <p className="text-sm text-destructive">{error}</p>}
+			{error && <p className="text-destructive text-sm">{error}</p>}
 		</div>
 	);
 }

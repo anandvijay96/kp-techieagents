@@ -1,8 +1,9 @@
-import { router, publicProcedure, protectedProcedure } from "./index";
-import { authRouter } from "./routers/auth";
+import { protectedProcedure, publicProcedure, router } from "./index";
+import { adminRouter } from "./routers/admin";
 import { agentsRouter } from "./routers/agents";
-import { categoriesRouter } from "./routers/categories";
 import { analyticsRouter } from "./routers/analytics-simple";
+import { authRouter } from "./routers/auth";
+import { categoriesRouter } from "./routers/categories";
 
 /**
  * Main API Router
@@ -22,6 +23,7 @@ export const appRouter = router({
 	agents: agentsRouter,
 	categories: categoriesRouter,
 	analytics: analyticsRouter,
+	admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;

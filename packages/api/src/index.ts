@@ -1,5 +1,5 @@
 // Export tRPC utilities
-export { router, publicProcedure, protectedProcedure, t } from "./trpc";
 
 // Export appRouter and type
-export { appRouter, type AppRouter } from "./router";
+export { type AppRouter, appRouter } from "./router";
+export { protectedProcedure, publicProcedure, router, t } from "./trpc";

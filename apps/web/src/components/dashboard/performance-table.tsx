@@ -1,9 +1,15 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Edit, TrendingUp, TrendingDown } from "lucide-react";
+import { Edit, TrendingDown, TrendingUp } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 
 interface PerformanceData {
 	id: string;
@@ -29,11 +35,13 @@ export function PerformanceTable({ data }: PerformanceTableProps) {
 			<Card>
 				<CardHeader>
 					<CardTitle>Agent Performance</CardTitle>
-					<CardDescription>Track how your agents are performing</CardDescription>
+					<CardDescription>
+						Track how your agents are performing
+					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					{data.length === 0 ? (
-						<div className="text-center py-8 text-muted-foreground">
+						<div className="py-8 text-center text-muted-foreground">
 							<p>No agents yet</p>
 							<Button asChild className="mt-4">
 								<Link to="/dashboard/agents/new">Create Your First Agent</Link>
@@ -44,13 +52,23 @@ export function PerformanceTable({ data }: PerformanceTableProps) {
 							<table className="w-full">
 								<thead>
 									<tr className="border-b">
-										<th className="text-left py-3 px-4 font-medium">Agent Name</th>
-										<th className="text-left py-3 px-4 font-medium">Status</th>
-										<th className="text-right py-3 px-4 font-medium">Downloads</th>
-										<th className="text-right py-3 px-4 font-medium">Views</th>
-										<th className="text-right py-3 px-4 font-medium">Conversion</th>
-										<th className="text-right py-3 px-4 font-medium">Last Updated</th>
-										<th className="text-right py-3 px-4 font-medium">Actions</th>
+										<th className="px-4 py-3 text-left font-medium">
+											Agent Name
+										</th>
+										<th className="px-4 py-3 text-left font-medium">Status</th>
+										<th className="px-4 py-3 text-right font-medium">
+											Downloads
+										</th>
+										<th className="px-4 py-3 text-right font-medium">Views</th>
+										<th className="px-4 py-3 text-right font-medium">
+											Conversion
+										</th>
+										<th className="px-4 py-3 text-right font-medium">
+											Last Updated
+										</th>
+										<th className="px-4 py-3 text-right font-medium">
+											Actions
+										</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -60,33 +78,44 @@ export function PerformanceTable({ data }: PerformanceTableProps) {
 											initial={{ opacity: 0, x: -20 }}
 											animate={{ opacity: 1, x: 0 }}
 											transition={{ delay: 0.4 + index * 0.05 }}
-											className="border-b hover:bg-muted/50 transition-colors"
+											className="border-b transition-colors hover:bg-muted/50"
 										>
-											<td className="py-3 px-4 font-medium">{agent.name}</td>
-											<td className="py-3 px-4">
-												<Badge variant={agent.published ? "default" : "secondary"}>
+											<td className="px-4 py-3 font-medium">{agent.name}</td>
+											<td className="px-4 py-3">
+												<Badge
+													variant={agent.published ? "default" : "secondary"}
+												>
 													{agent.published ? "Published" : "Draft"}
 												</Badge>
 											</td>
-											<td className="py-3 px-4 text-right font-mono">{agent.downloads}</td>
-											<td className="py-3 px-4 text-right font-mono">{agent.views}</td>
-											<td className="py-3 px-4 text-right">
+											<td className="px-4 py-3 text-right font-mono">
+												{agent.downloads}
+											</td>
+											<td className="px-4 py-3 text-right font-mono">
+												{agent.views}
+											</td>
+											<td className="px-4 py-3 text-right">
 												<div className="flex items-center justify-end gap-1">
 													{agent.conversionRate > 10 ? (
-														<TrendingUp className="w-3 h-3 text-green-600" />
+														<TrendingUp className="h-3 w-3 text-green-600" />
 													) : agent.conversionRate > 0 ? (
-														<TrendingDown className="w-3 h-3 text-yellow-600" />
+														<TrendingDown className="h-3 w-3 text-yellow-600" />
 													) : null}
-													<span className="font-mono">{agent.conversionRate}%</span>
+													<span className="font-mono">
+														{agent.conversionRate}%
+													</span>
 												</div>
 											</td>
-											<td className="py-3 px-4 text-right text-sm text-muted-foreground">
+											<td className="px-4 py-3 text-right text-muted-foreground text-sm">
 												{new Date(agent.updatedAt).toLocaleDateString()}
 											</td>
-											<td className="py-3 px-4 text-right">
+											<td className="px-4 py-3 text-right">
 												<Button variant="ghost" size="sm" asChild>
-													<Link to="/dashboard/agents/edit/$id" params={{ id: agent.id }}>
-														<Edit className="w-4 h-4" />
+													<Link
+														to="/dashboard/agents/edit/$id"
+														params={{ id: agent.id }}
+													>
+														<Edit className="h-4 w-4" />
 													</Link>
 												</Button>
 											</td>

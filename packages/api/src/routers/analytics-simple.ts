@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { router, protectedProcedure } from "../index";
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { protectedProcedure, router } from "../index";
 
 /**
  * Simplified Analytics Router with Mock Data

@@ -1,9 +1,9 @@
-import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../trpc";
 import { auth } from "@techieagents/auth";
 import { db, userProfile } from "@techieagents/db";
-import { eq } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { protectedProcedure, publicProcedure, router } from "../trpc";
 
 /**
  * Authentication Router
@@ -33,98 +33,94 @@ export const authRouter = router({
 	 * Sign up a new user
 	 * Creates both auth user and user profile
 	 */
-	signup: publicProcedure
-		.input(signupSchema)
-		.mutation(async ({ input }) => {
-			try {
-				// Create auth user via Better-Auth
-				const authUser = await auth.api.signUpEmail({
-					body: {
-						email: input.email,
-						password: input.password,
-						name: input.displayName,
-					},
-				});
+	signup: publicProcedure.input(signupSchema).mutation(async ({ input }) => {
+		try {
+			// Create auth user via Better-Auth
+			const authUser = await auth.api.signUpEmail({
+				body: {
+					email: input.email,
+					password: input.password,
+					name: input.displayName,
+				},
+			});
 
-				if (!authUser) {
-					throw new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: "Failed to create user",
-					});
-				}
-
-				// Create user profile
-				const [profile] = await db
-					.insert(userProfile)
-					.values({
-						userId: authUser.user.id,
-						role: input.role,
-						displayName: input.displayName,
-						mfaEnabled: false,
-					})
-					.returning();
-
-				return {
-					success: true,
-					user: {
-						id: authUser.user.id,
-						email: authUser.user.email,
-						displayName: profile.displayName,
-						role: profile.role,
-					},
-				};
-			} catch (error) {
-				console.error("Signup error:", error);
-				
-				// Handle duplicate email
-				if (error instanceof Error && error.message.includes("unique")) {
-					throw new TRPCError({
-						code: "CONFLICT",
-						message: "Email already registered",
-					});
-				}
-
+			if (!authUser) {
 				throw new TRPCError({
 					code: "INTERNAL_SERVER_ERROR",
-					message: "Failed to create account",
+					message: "Failed to create user",
 				});
 			}
-		}),
+
+			// Create user profile
+			const [profile] = await db
+				.insert(userProfile)
+				.values({
+					userId: authUser.user.id,
+					role: input.role,
+					displayName: input.displayName,
+					mfaEnabled: false,
+				})
+				.returning();
+
+			return {
+				success: true,
+				user: {
+					id: authUser.user.id,
+					email: authUser.user.email,
+					displayName: profile.displayName,
+					role: profile.role,
+				},
+			};
+		} catch (error) {
+			console.error("Signup error:", error);
+
+			// Handle duplicate email
+			if (error instanceof Error && error.message.includes("unique")) {
+				throw new TRPCError({
+					code: "CONFLICT",
+					message: "Email already registered",
+				});
+			}
+
+			throw new TRPCError({
+				code: "INTERNAL_SERVER_ERROR",
+				message: "Failed to create account",
+			});
+		}
+	}),
 
 	/**
 	 * Log in existing user
 	 * Returns session token
 	 */
-	login: publicProcedure
-		.input(loginSchema)
-		.mutation(async ({ input }) => {
-			try {
-				const session = await auth.api.signInEmail({
-					body: {
-						email: input.email,
-						password: input.password,
-					},
-				});
+	login: publicProcedure.input(loginSchema).mutation(async ({ input }) => {
+		try {
+			const session = await auth.api.signInEmail({
+				body: {
+					email: input.email,
+					password: input.password,
+				},
+			});
 
-				if (!session) {
-					throw new TRPCError({
-						code: "UNAUTHORIZED",
-						message: "Invalid email or password",
-					});
-				}
-
-				return {
-					success: true,
-					session: session.session,
-				};
-			} catch (error) {
-				console.error("Login error:", error);
+			if (!session) {
 				throw new TRPCError({
 					code: "UNAUTHORIZED",
 					message: "Invalid email or password",
 				});
 			}
-		}),
+
+			return {
+				success: true,
+				session: session.session,
+			};
+		} catch (error) {
+			console.error("Login error:", error);
+			throw new TRPCError({
+				code: "UNAUTHORIZED",
+				message: "Invalid email or password",
+			});
+		}
+	}),
 
 	/**
 	 * Log out current user

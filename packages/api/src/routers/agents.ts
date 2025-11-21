@@ -1,8 +1,15 @@
-import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../trpc";
-import { db, agents, media, agentDownloads, agentViews, agentMetrics } from "@techieagents/db";
-import { eq, and, desc, like, or, sql } from "drizzle-orm";
+import {
+	agentDownloads,
+	agentMetrics,
+	agents,
+	agentViews,
+	db,
+	media,
+} from "@techieagents/db";
 import { TRPCError } from "@trpc/server";
+import { and, desc, eq, like, or, sql } from "drizzle-orm";
+import { z } from "zod";
+import { protectedProcedure, publicProcedure, router } from "../trpc";
 
 /**
  * Agents Router
@@ -17,21 +24,26 @@ const createAgentSchema = z.object({
 	description: z.string().min(20).max(500),
 	summary: z.string().min(50).max(2000),
 	categoryId: z.string().optional(),
-	
+
 	// Pricing & Licensing
-	pricingModel: z.enum(["free", "freemium", "paid", "enterprise"]).default("free"),
+	pricingModel: z
+		.enum(["free", "freemium", "paid", "enterprise"])
+		.default("free"),
 	price: z.number().int().min(0).default(0),
 	freeTrialDays: z.number().int().min(0).max(365).optional(),
 	licenseName: z.string().default("MIT"),
-	version: z.string().regex(/^\d+\.\d+\.\d+$/).default("1.0.0"),
-	
+	version: z
+		.string()
+		.regex(/^\d+\.\d+\.\d+$/)
+		.default("1.0.0"),
+
 	// Technical Details
 	supportedPlatforms: z.array(z.string()).default([]),
 	programmingLanguages: z.array(z.string()).default([]),
 	frameworks: z.array(z.string()).default([]),
 	apiIntegrations: z.array(z.string()).default([]),
 	systemRequirements: z.string().optional(),
-	
+
 	// Media & Assets
 	logoUrl: z.string().url().optional().or(z.literal("")),
 	screenshots: z.array(z.string()).default([]),
@@ -39,20 +51,22 @@ const createAgentSchema = z.object({
 	documentationUrl: z.string().url().optional().or(z.literal("")),
 	githubUrl: z.string().url().optional().or(z.literal("")),
 	purchaseUrl: z.string().url().optional().or(z.literal("")),
-	
+
 	// Features & Use Cases
 	keyFeatures: z.array(z.string()).min(1),
 	useCases: z.array(z.string()).min(1),
 	limitations: z.string().optional(),
 	roadmap: z.string().optional(),
-	
+
 	// Support & Documentation
 	supportEmail: z.string().email(),
 	communityUrl: z.string().url().optional().or(z.literal("")),
-	supportLevel: z.enum(["community", "email", "priority", "enterprise"]).default("community"),
+	supportLevel: z
+		.enum(["community", "email", "priority", "enterprise"])
+		.default("community"),
 	documentationQuality: z.enum(["basic", "good", "excellent"]).optional(),
 	updateFrequency: z.enum(["rarely", "monthly", "weekly", "daily"]).optional(),
-	
+
 	// Compliance & Security
 	gdprCompliant: z.boolean().default(false),
 	soc2Certified: z.boolean().default(false),
@@ -60,7 +74,7 @@ const createAgentSchema = z.object({
 	privacyPolicyUrl: z.string().url().optional().or(z.literal("")),
 	termsOfServiceUrl: z.string().url().optional().or(z.literal("")),
 	securityMeasures: z.string().optional(),
-	
+
 	// SEO & Discovery
 	seoTitle: z.string().max(60).optional(),
 	seoDescription: z.string().max(160).optional(),
@@ -107,6 +121,7 @@ export const agentsRouter = router({
 					.insert(agents)
 					.values({
 						...input,
+						categoryId: input.categoryId?.trim() || undefined,
 						authorId: ctx.session.user.id,
 						published: false,
 					})
@@ -118,9 +133,14 @@ export const agentsRouter = router({
 				};
 			} catch (error) {
 				console.error("Error creating agent:", error);
+				if (error instanceof Error) {
+					console.error("Stack:", error.stack);
+					// @ts-ignore
+					if (error.code) console.error("Error Code:", error.code);
+				}
 				throw new TRPCError({
 					code: "INTERNAL_SERVER_ERROR",
-					message: "Failed to create agent",
+					message: "Failed to create agent: " + (error as Error).message,
 				});
 			}
 		}),
@@ -219,101 +239,98 @@ export const agentsRouter = router({
 	/**
 	 * Get a single agent by ID
 	 */
-	getById: publicProcedure
-		.input(agentIdSchema)
-		.query(async ({ input }) => {
-			const agent = await db.query.agents.findFirst({
-				where: eq(agents.id, input.id),
-				with: {
-					author: true,
-					media: {
-						orderBy: (media, { asc }) => [asc(media.order)],
-					},
+	getById: publicProcedure.input(agentIdSchema).query(async ({ input }) => {
+		const agent = await db.query.agents.findFirst({
+			where: eq(agents.id, input.id),
+			with: {
+				author: true,
+				media: {
+					orderBy: (media, { asc }) => [asc(media.order)],
 				},
+			},
+		});
+
+		if (!agent) {
+			throw new TRPCError({
+				code: "NOT_FOUND",
+				message: "Agent not found",
 			});
+		}
 
-			if (!agent) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "Agent not found",
-				});
-			}
-
-			return agent;
-		}),
+		return agent;
+	}),
 
 	/**
 	 * List agents with filtering and pagination
 	 */
-	list: publicProcedure
-		.input(listAgentsSchema)
-		.query(async ({ input }) => {
-			const { search, tags, authorId, published, limit, offset } = input;
+	list: publicProcedure.input(listAgentsSchema).query(async ({ input }) => {
+		const { search, tags, authorId, published, limit, offset } = input;
 
-			// Build where conditions
-			const conditions = [];
+		// Build where conditions
+		const conditions = [];
 
-			if (search) {
-				conditions.push(
-					or(
-						like(agents.name, `%${search}%`),
-						like(agents.description, `%${search}%`),
-					),
-				);
-			}
+		if (search) {
+			conditions.push(
+				or(
+					like(agents.name, `%${search}%`),
+					like(agents.description, `%${search}%`),
+				),
+			);
+		}
 
-			if (authorId) {
-				conditions.push(eq(agents.authorId, authorId));
-			}
+		if (authorId) {
+			conditions.push(eq(agents.authorId, authorId));
+		}
 
-			if (published !== undefined) {
-				conditions.push(eq(agents.published, published));
-			}
+		if (published !== undefined) {
+			conditions.push(eq(agents.published, published));
+		}
 
-			// Tags filtering (JSON array contains check)
-			if (tags && tags.length > 0) {
-				// For each tag, check if it exists in the tags JSON array
-				const tagConditions = tags.map((tag) =>
+		// Tags filtering (JSON array contains check)
+		if (tags && tags.length > 0) {
+			// For each tag, check if it exists in the tags JSON array
+			const tagConditions = tags.map(
+				(tag) =>
 					sql`json_extract(${agents.tags}, '$') LIKE ${'%"' + tag + '"%'}`,
-				);
-				conditions.push(or(...tagConditions));
-			}
+			);
+			conditions.push(or(...tagConditions));
+		}
 
-			const where = conditions.length > 0 ? and(...conditions) : undefined;
+		const where = conditions.length > 0 ? and(...conditions) : undefined;
 
-			// Get agents with author info
-			const agentsList = await db.query.agents.findMany({
-				where,
-				with: {
-					author: {
-						columns: {
-							id: true,
-							displayName: true,
-						},
-					},
-					media: {
-						where: eq(media.type, "IMAGE"),
-						orderBy: (media, { asc }) => [asc(media.order)],
-						limit: 1,
+		// Get agents with author info
+		const agentsList = await db.query.agents.findMany({
+			where,
+			with: {
+				author: {
+					columns: {
+						id: true,
+						displayName: true,
 					},
 				},
-				orderBy: [desc(agents.createdAt)],
-				limit,
-				offset,
-			});
+				media: {
+					where: eq(media.type, "IMAGE"),
+					orderBy: (media, { asc }) => [asc(media.order)],
+					limit: 1,
+				},
+			},
+			orderBy: [desc(agents.createdAt)],
+			limit,
+			offset,
+		});
 
-			// Get total count for pagination
-			const [countResult] = await db
-				.select({ count: sql<number>`count(*)` })
-				.from(agents)
-				.where(where);
+		// Get total count for pagination
+		const [countResult] = await db
+			.select({ count: sql<number>`count(*)` })
+			.from(agents)
+			.where(where);
 
-			return {
-				agents: agentsList,
-				total: countResult.count,
-				hasMore: offset + limit < countResult.count,
-			};
-		}),
+		return {
+			agents: agentsList,
+			total: countResult.count,
+			hasMore: offset + limit < countResult.count,
+		};
+	}),
 
 	/**
 	 * Get user's own agents (for dashboard)
@@ -423,11 +440,13 @@ export const agentsRouter = router({
 	 * Track agent download
 	 */
 	trackDownload: publicProcedure
-		.input(z.object({ 
-			agentId: z.string().uuid(),
-			ipAddress: z.string().optional(),
-			userAgent: z.string().optional(),
-		}))
+		.input(
+			z.object({
+				agentId: z.string().uuid(),
+				ipAddress: z.string().optional(),
+				userAgent: z.string().optional(),
+			}),
+		)
 		.mutation(async ({ input, ctx }) => {
 			try {
 				// Record download event
@@ -451,7 +470,7 @@ export const agentsRouter = router({
 					// Update existing metrics
 					await db
 						.update(agentMetrics)
-						.set({ 
+						.set({
 							downloads: sql`${agentMetrics.downloads} + 1`,
 							updatedAt: new Date().toISOString(),
 						})
@@ -482,11 +501,13 @@ export const agentsRouter = router({
 	 * Track agent page view
 	 */
 	trackView: publicProcedure
-		.input(z.object({ 
-			agentId: z.string().uuid(),
-			ipAddress: z.string().optional(),
-			referrer: z.string().optional(),
-		}))
+		.input(
+			z.object({
+				agentId: z.string().uuid(),
+				ipAddress: z.string().optional(),
+				referrer: z.string().optional(),
+			}),
+		)
 		.mutation(async ({ input, ctx }) => {
 			try {
 				// Record view event
@@ -510,7 +531,7 @@ export const agentsRouter = router({
 					// Update existing metrics
 					await db
 						.update(agentMetrics)
-						.set({ 
+						.set({
 							views: sql`${agentMetrics.views} + 1`,
 							updatedAt: new Date().toISOString(),
 						})

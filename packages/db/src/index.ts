@@ -1,11 +1,11 @@
-import { drizzle } from "drizzle-orm/libsql";
 import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 
 /**
  * SQLite Database Connection
  * Using libsql for local development - simple, fast, no authentication issues
- * 
+ *
  * File location: apps/server/local.db (relative to project root)
  * Can migrate to PostgreSQL for production if needed
  */

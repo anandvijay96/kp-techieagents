@@ -1,16 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useTRPC } from "@/utils/trpc";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { createFileRoute } from "@tanstack/react-router";
 import {
-	Users,
-	FileCheck,
-	Eye,
-	Download,
-	TrendingUp,
-	TrendingDown,
 	Activity,
+	Download,
+	Eye,
+	FileCheck,
+	TrendingDown,
+	TrendingUp,
+	Users,
 } from "lucide-react";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
+import { useTRPC } from "@/utils/trpc";
 
 export const Route = createFileRoute("/admin/")({
 	component: AdminOverview,
@@ -65,8 +71,8 @@ function AdminOverview() {
 		<div className="space-y-8">
 			{/* Page Header */}
 			<div>
-				<h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-				<p className="text-muted-foreground mt-2">
+				<h1 className="font-bold text-3xl tracking-tight">Admin Dashboard</h1>
+				<p className="mt-2 text-muted-foreground">
 					Platform overview and key metrics
 				</p>
 			</div>
@@ -81,22 +87,24 @@ function AdminOverview() {
 					return (
 						<Card key={stat.title}>
 							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
+								<CardTitle className="font-medium text-sm">
 									{stat.title}
 								</CardTitle>
-								<Icon className={`w-4 h-4 ${stat.color}`} />
+								<Icon className={`h-4 w-4 ${stat.color}`} />
 							</CardHeader>
 							<CardContent>
-								<div className="text-2xl font-bold">
+								<div className="font-bold text-2xl">
 									{stat.value.toLocaleString()}
 								</div>
-								<div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+								<div className="mt-1 flex items-center gap-1 text-muted-foreground text-xs">
 									<TrendIcon
-										className={`w-3 h-3 ${
+										className={`h-3 w-3 ${
 											isPositive ? "text-green-500" : "text-red-500"
 										}`}
 									/>
-									<span className={isPositive ? "text-green-500" : "text-red-500"}>
+									<span
+										className={isPositive ? "text-green-500" : "text-red-500"}
+									>
 										{Math.abs(stat.change)}%
 									</span>
 									<span>from last month</span>
@@ -119,24 +127,24 @@ function AdminOverview() {
 					<CardContent className="space-y-4">
 						<div className="flex items-center justify-between">
 							<div className="flex items-center gap-2">
-								<div className="w-3 h-3 rounded-full bg-green-500" />
-								<span className="text-sm font-medium">Published</span>
+								<div className="h-3 w-3 rounded-full bg-green-500" />
+								<span className="font-medium text-sm">Published</span>
 							</div>
-							<span className="text-2xl font-bold">{publishedAgents}</span>
+							<span className="font-bold text-2xl">{publishedAgents}</span>
 						</div>
 						<div className="flex items-center justify-between">
 							<div className="flex items-center gap-2">
-								<div className="w-3 h-3 rounded-full bg-yellow-500" />
-								<span className="text-sm font-medium">Pending Review</span>
+								<div className="h-3 w-3 rounded-full bg-yellow-500" />
+								<span className="font-medium text-sm">Pending Review</span>
 							</div>
-							<span className="text-2xl font-bold">{pendingAgents}</span>
+							<span className="font-bold text-2xl">{pendingAgents}</span>
 						</div>
 						<div className="flex items-center justify-between">
 							<div className="flex items-center gap-2">
-								<div className="w-3 h-3 rounded-full bg-gray-500" />
-								<span className="text-sm font-medium">Total</span>
+								<div className="h-3 w-3 rounded-full bg-gray-500" />
+								<span className="font-medium text-sm">Total</span>
 							</div>
-							<span className="text-2xl font-bold">
+							<span className="font-bold text-2xl">
 								{publishedAgents + pendingAgents}
 							</span>
 						</div>
@@ -146,14 +154,12 @@ function AdminOverview() {
 				<Card>
 					<CardHeader>
 						<CardTitle>Recent Activity</CardTitle>
-						<CardDescription>
-							Latest platform activities
-						</CardDescription>
+						<CardDescription>Latest platform activities</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<div className="flex items-center justify-center h-40 text-muted-foreground">
+						<div className="flex h-40 items-center justify-center text-muted-foreground">
 							<div className="text-center">
-								<Activity className="w-12 h-12 mx-auto mb-2 opacity-50" />
+								<Activity className="mx-auto mb-2 h-12 w-12 opacity-50" />
 								<p className="text-sm">Activity feed coming soon</p>
 							</div>
 						</div>
@@ -166,12 +172,12 @@ function AdminOverview() {
 				<Card className="border-yellow-500/50 bg-yellow-500/5">
 					<CardHeader>
 						<CardTitle className="flex items-center gap-2">
-							<FileCheck className="w-5 h-5 text-yellow-500" />
+							<FileCheck className="h-5 w-5 text-yellow-500" />
 							Action Required
 						</CardTitle>
 						<CardDescription>
-							There are {pendingAgents} agent{pendingAgents !== 1 ? "s" : ""} waiting
-							for moderation
+							There are {pendingAgents} agent{pendingAgents !== 1 ? "s" : ""}{" "}
+							waiting for moderation
 						</CardDescription>
 					</CardHeader>
 				</Card>

@@ -1,8 +1,10 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user } from "./auth";
 
 export const auditLogs = sqliteTable("audit_logs", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	id: text("id")
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
 	action: text("action").notNull(), // USER_LOGIN, AGENT_CREATED, AGENT_APPROVED, etc.
 	userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
 	targetId: text("target_id"), // ID of affected resource (agent, category, etc.)

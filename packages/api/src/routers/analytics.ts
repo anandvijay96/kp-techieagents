@@ -1,8 +1,14 @@
-import { z } from "zod";
-import { router, protectedProcedure } from "../trpc";
-import { db, agents, agentMetrics, agentDownloads, agentViews } from "@techieagents/db";
-import { eq, and, desc, sql, gte } from "drizzle-orm";
+import {
+	agentDownloads,
+	agentMetrics,
+	agents,
+	agentViews,
+	db,
+} from "@techieagents/db";
 import { TRPCError } from "@trpc/server";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { z } from "zod";
+import { protectedProcedure, router } from "../trpc";
 
 /**
  * Analytics Router
@@ -33,14 +39,13 @@ export const analyticsRouter = router({
 		const [publishedResult] = await db
 			.select({ count: sql<number>`count(*)` })
 			.from(agents)
-			.where(and(
-				eq(agents.authorId, userId),
-				eq(agents.published, true)
-			));
+			.where(and(eq(agents.authorId, userId), eq(agents.published, true)));
 
 		// Get total downloads (sum across all agents)
 		const [downloadsResult] = await db
-			.select({ total: sql<number>`COALESCE(SUM(${agentMetrics.downloads}), 0)` })
+			.select({
+				total: sql<number>`COALESCE(SUM(${agentMetrics.downloads}), 0)`,
+			})
 			.from(agentMetrics)
 			.innerJoin(agents, eq(agents.id, agentMetrics.agentId))
 			.where(eq(agents.authorId, userId));
@@ -60,10 +65,12 @@ export const analyticsRouter = router({
 			.select({ count: sql<number>`count(*)` })
 			.from(agentDownloads)
 			.innerJoin(agents, eq(agents.id, agentDownloads.agentId))
-			.where(and(
-				eq(agents.authorId, userId),
-				gte(agentDownloads.downloadedAt, sevenDaysAgo.toISOString())
-			));
+			.where(
+				and(
+					eq(agents.authorId, userId),
+					gte(agentDownloads.downloadedAt, sevenDaysAgo.toISOString()),
+				),
+			);
 
 		return {
 			totalAgents: totalResult.count,
@@ -106,13 +113,14 @@ export const analyticsRouter = router({
 
 		// Calculate conversion rate for each agent
 		const performance = agentsWithMetrics.map((agent) => {
-			const conversionRate = agent.views > 0 
-				? ((agent.downloads / agent.views) * 100).toFixed(2)
-				: "0.00";
+			const conversionRate =
+				agent.views > 0
+					? ((agent.downloads / agent.views) * 100).toFixed(2)
+					: "0.00";
 
 			return {
 				...agent,
-				conversionRate: parseFloat(conversionRate),
+				conversionRate: Number.parseFloat(conversionRate),
 			};
 		});
 
@@ -136,23 +144,25 @@ export const analyticsRouter = router({
 			const daysAgo = new Date();
 			daysAgo.setDate(daysAgo.getDate() - input.days);
 
-		// Get daily download counts for last 30 days
-		const downloads = await db
-			.select({
-				date: sql<string>`DATE(${agentDownloads.downloadedAt})`,
-				count: sql<number>`count(*)`,
-			})
-			.from(agentDownloads)
-			.innerJoin(agents, eq(agents.id, agentDownloads.agentId))
-			.where(and(
-				eq(agents.authorId, userId),
-				gte(agentDownloads.downloadedAt, daysAgo.toISOString())
-			))
-			.groupBy(sql`DATE(${agentDownloads.downloadedAt})`)
-			.orderBy(sql`DATE(${agentDownloads.downloadedAt})`);
+			// Get daily download counts for last 30 days
+			const downloads = await db
+				.select({
+					date: sql<string>`DATE(${agentDownloads.downloadedAt})`,
+					count: sql<number>`count(*)`,
+				})
+				.from(agentDownloads)
+				.innerJoin(agents, eq(agents.id, agentDownloads.agentId))
+				.where(
+					and(
+						eq(agents.authorId, userId),
+						gte(agentDownloads.downloadedAt, daysAgo.toISOString()),
+					),
+				)
+				.groupBy(sql`DATE(${agentDownloads.downloadedAt})`)
+				.orderBy(sql`DATE(${agentDownloads.downloadedAt})`);
 
-		return downloads;
-	}),
+			return downloads;
+		}),
 
 	/**
 	 * Get top 5 performing agents

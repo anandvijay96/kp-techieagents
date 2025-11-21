@@ -1,14 +1,17 @@
 import "dotenv/config";
 import { trpcServer } from "@hono/trpc-server";
-import { createContext } from "@techieagents/api/context";
 import { appRouter } from "@techieagents/api";
+import { createContext } from "@techieagents/api/context";
 import { auth } from "@techieagents/auth";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
 // Debug: Log router structure
-console.log("🔍 AppRouter procedures:", Object.keys(appRouter._def.procedures || {}));
+console.log(
+	"🔍 AppRouter procedures:",
+	Object.keys(appRouter._def.procedures || {}),
+);
 
 const app = new Hono();
 

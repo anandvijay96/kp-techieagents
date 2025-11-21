@@ -1,7 +1,7 @@
-import { ReactNode, useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Check } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface Step {
@@ -37,15 +37,15 @@ export function MultiStepForm({
 	const progress = ((currentStep + 1) / steps.length) * 100;
 
 	return (
-		<div className="max-w-4xl mx-auto">
+		<div className="mx-auto max-w-4xl">
 			{/* Progress Bar */}
 			<div className="mb-8">
-				<div className="flex justify-between items-center mb-4">
+				<div className="mb-4 flex items-center justify-between">
 					<div>
-						<h2 className="text-2xl font-bold">
+						<h2 className="font-bold text-2xl">
 							Step {currentStep + 1} of {steps.length}
 						</h2>
-						<p className="text-sm text-muted-foreground mt-1">
+						<p className="mt-1 text-muted-foreground text-sm">
 							{steps[currentStep].title}
 						</p>
 					</div>
@@ -59,15 +59,15 @@ export function MultiStepForm({
 				</div>
 
 				{/* Progress bar */}
-				<div className="w-full bg-secondary rounded-full h-2">
+				<div className="h-2 w-full rounded-full bg-secondary">
 					<div
-						className="bg-primary h-2 rounded-full transition-all duration-300"
+						className="h-2 rounded-full bg-primary transition-all duration-300"
 						style={{ width: `${progress}%` }}
 					/>
 				</div>
 
 				{/* Step indicators */}
-				<div className="flex justify-between mt-4">
+				<div className="mt-4 flex justify-between">
 					{steps.map((step, index) => (
 						<button
 							key={step.id}
@@ -75,27 +75,29 @@ export function MultiStepForm({
 							onClick={() => index < currentStep && onStepChange(index)}
 							disabled={index > currentStep}
 							className={cn(
-								"flex flex-col items-center gap-2 flex-1 group",
-								index <= currentStep ? "cursor-pointer" : "cursor-not-allowed opacity-50"
+								"group flex flex-1 flex-col items-center gap-2",
+								index <= currentStep
+									? "cursor-pointer"
+									: "cursor-not-allowed opacity-50",
 							)}
 						>
 							<div
 								className={cn(
-									"w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors",
+									"flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors",
 									index < currentStep
-										? "bg-primary border-primary text-primary-foreground"
+										? "border-primary bg-primary text-primary-foreground"
 										: index === currentStep
-										? "border-primary text-primary"
-										: "border-muted-foreground/30 text-muted-foreground"
+											? "border-primary text-primary"
+											: "border-muted-foreground/30 text-muted-foreground",
 								)}
 							>
 								{index < currentStep ? (
-									<Check className="w-5 h-5" />
+									<Check className="h-5 w-5" />
 								) : (
-									<span className="text-sm font-semibold">{index + 1}</span>
+									<span className="font-semibold text-sm">{index + 1}</span>
 								)}
 							</div>
-							<span className="text-xs text-center hidden md:block max-w-[100px]">
+							<span className="hidden max-w-[100px] text-center text-xs md:block">
 								{step.title}
 							</span>
 						</button>
@@ -107,10 +109,10 @@ export function MultiStepForm({
 			<Card>
 				<CardContent className="pt-6">
 					<div className="mb-6">
-						<h3 className="text-xl font-semibold mb-2">
+						<h3 className="mb-2 font-semibold text-xl">
 							{steps[currentStep].title}
 						</h3>
-						<p className="text-sm text-muted-foreground">
+						<p className="text-muted-foreground text-sm">
 							{steps[currentStep].description}
 						</p>
 					</div>
@@ -118,14 +120,14 @@ export function MultiStepForm({
 					{children}
 
 					{/* Navigation Buttons */}
-					<div className="flex justify-between mt-8 pt-6 border-t">
+					<div className="mt-8 flex justify-between border-t pt-6">
 						<Button
 							type="button"
 							variant="outline"
 							onClick={() => onStepChange(currentStep - 1)}
 							disabled={!canGoPrevious || isSubmitting}
 						>
-							<ChevronLeft className="w-4 h-4 mr-2" />
+							<ChevronLeft className="mr-2 h-4 w-4" />
 							Previous
 						</Button>
 
@@ -136,7 +138,7 @@ export function MultiStepForm({
 								disabled={!canGoNext || isSubmitting}
 							>
 								{isSubmitting ? "Submitting..." : "Submit Agent"}
-								<Check className="w-4 h-4 ml-2" />
+								<Check className="ml-2 h-4 w-4" />
 							</Button>
 						) : (
 							<Button
@@ -145,7 +147,7 @@ export function MultiStepForm({
 								disabled={!canGoNext || isSubmitting}
 							>
 								Next
-								<ChevronRight className="w-4 h-4 ml-2" />
+								<ChevronRight className="ml-2 h-4 w-4" />
 							</Button>
 						)}
 					</div>

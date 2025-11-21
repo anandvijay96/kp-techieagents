@@ -1,9 +1,21 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTRPC } from "@/utils/trpc";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {
+	Briefcase,
+	Calendar,
+	CheckCircle,
+	Loader2,
+	Mail,
+	Shield,
+	Users,
+	Wrench,
+	XCircle,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Select,
 	SelectContent,
@@ -11,19 +23,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { toast } from "sonner";
-import {
-	Users,
-	Shield,
-	Briefcase,
-	Wrench,
-	Mail,
-	Calendar,
-	CheckCircle,
-	XCircle,
-	Loader2,
-} from "lucide-react";
-import { useState } from "react";
+import { useTRPC } from "@/utils/trpc";
 
 export const Route = createFileRoute("/admin/users")({
 	component: UserManagementPage,
@@ -89,8 +89,8 @@ function UserManagementPage() {
 		<div className="space-y-6">
 			{/* Page Header */}
 			<div>
-				<h1 className="text-3xl font-bold tracking-tight">User Management</h1>
-				<p className="text-muted-foreground mt-2">
+				<h1 className="font-bold text-3xl tracking-tight">User Management</h1>
+				<p className="mt-2 text-muted-foreground">
 					Manage user roles and permissions
 				</p>
 			</div>
@@ -99,38 +99,38 @@ function UserManagementPage() {
 			<div className="grid gap-4 md:grid-cols-4">
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Total Users</CardTitle>
-						<Users className="w-4 h-4 text-muted-foreground" />
+						<CardTitle className="font-medium text-sm">Total Users</CardTitle>
+						<Users className="h-4 w-4 text-muted-foreground" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{stats.total}</div>
+						<div className="font-bold text-2xl">{stats.total}</div>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Admins</CardTitle>
-						<Shield className="w-4 h-4 text-red-500" />
+						<CardTitle className="font-medium text-sm">Admins</CardTitle>
+						<Shield className="h-4 w-4 text-red-500" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{stats.admins}</div>
+						<div className="font-bold text-2xl">{stats.admins}</div>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Engineers</CardTitle>
-						<Wrench className="w-4 h-4 text-blue-500" />
+						<CardTitle className="font-medium text-sm">Engineers</CardTitle>
+						<Wrench className="h-4 w-4 text-blue-500" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{stats.engineers}</div>
+						<div className="font-bold text-2xl">{stats.engineers}</div>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Enterprises</CardTitle>
-						<Briefcase className="w-4 h-4 text-green-500" />
+						<CardTitle className="font-medium text-sm">Enterprises</CardTitle>
+						<Briefcase className="h-4 w-4 text-green-500" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{stats.enterprises}</div>
+						<div className="font-bold text-2xl">{stats.enterprises}</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -138,7 +138,7 @@ function UserManagementPage() {
 			{/* Loading State */}
 			{isLoading && (
 				<div className="flex items-center justify-center py-20">
-					<Loader2 className="w-8 h-8 animate-spin text-primary" />
+					<Loader2 className="h-8 w-8 animate-spin text-primary" />
 					<p className="ml-3 text-muted-foreground">Loading users...</p>
 				</div>
 			)}
@@ -152,35 +152,38 @@ function UserManagementPage() {
 					<CardContent>
 						<div className="space-y-4">
 							{users.map((user: any) => {
-								const RoleIcon = roleIcons[user.role as keyof typeof roleIcons] || Users;
-								const roleColor = roleColors[user.role as keyof typeof roleColors] || "text-gray-500";
+								const RoleIcon =
+									roleIcons[user.role as keyof typeof roleIcons] || Users;
+								const roleColor =
+									roleColors[user.role as keyof typeof roleColors] ||
+									"text-gray-500";
 
 								return (
 									<div
 										key={user.id}
-										className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+										className="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-accent/50"
 									>
-										<div className="flex items-center gap-4 flex-1">
-											<div className={`p-2 rounded-full bg-accent`}>
-												<RoleIcon className={`w-5 h-5 ${roleColor}`} />
+										<div className="flex flex-1 items-center gap-4">
+											<div className={"rounded-full bg-accent p-2"}>
+												<RoleIcon className={`h-5 w-5 ${roleColor}`} />
 											</div>
-											<div className="flex-1 min-w-0">
+											<div className="min-w-0 flex-1">
 												<div className="flex items-center gap-2">
-													<h4 className="font-medium truncate">{user.name}</h4>
+													<h4 className="truncate font-medium">{user.name}</h4>
 													{user.emailVerified && (
-														<CheckCircle className="w-4 h-4 text-green-500" />
+														<CheckCircle className="h-4 w-4 text-green-500" />
 													)}
 													{!user.emailVerified && (
-														<XCircle className="w-4 h-4 text-red-500" />
+														<XCircle className="h-4 w-4 text-red-500" />
 													)}
 												</div>
-												<div className="flex items-center gap-4 text-sm text-muted-foreground">
+												<div className="flex items-center gap-4 text-muted-foreground text-sm">
 													<div className="flex items-center gap-1">
-														<Mail className="w-3 h-3" />
+														<Mail className="h-3 w-3" />
 														<span className="truncate">{user.email}</span>
 													</div>
 													<div className="flex items-center gap-1">
-														<Calendar className="w-3 h-3" />
+														<Calendar className="h-3 w-3" />
 														<span>
 															{new Date(user.createdAt).toLocaleDateString()}
 														</span>
@@ -189,12 +192,18 @@ function UserManagementPage() {
 											</div>
 										</div>
 										<div className="flex items-center gap-3">
-											<Badge variant={user.role === "ADMIN" ? "destructive" : "secondary"}>
+											<Badge
+												variant={
+													user.role === "ADMIN" ? "destructive" : "secondary"
+												}
+											>
 												{user.role}
 											</Badge>
 											<Select
 												value={selectedRole[user.id] || user.role}
-												onValueChange={(value) => handleRoleChange(user.id, value)}
+												onValueChange={(value) =>
+													handleRoleChange(user.id, value)
+												}
 												disabled={updateRoleMutation.isPending}
 											>
 												<SelectTrigger className="w-[140px]">

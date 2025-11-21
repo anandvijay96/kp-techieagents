@@ -1,7 +1,6 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user as authUser } from "./auth";
-import { sql } from "drizzle-orm";
 
 /**
  * Extended user profile table
@@ -9,7 +8,9 @@ import { sql } from "drizzle-orm";
  * Links to auth.user via email (unique identifier)
  */
 export const userProfile = sqliteTable("user_profile", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	id: text("id")
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
 	userId: text("user_id")
 		.notNull()
 		.unique()
@@ -17,9 +18,15 @@ export const userProfile = sqliteTable("user_profile", {
 	role: text("role", { enum: ["ENGINEER", "ENTERPRISE"] }).notNull(),
 	displayName: text("display_name").notNull(),
 	bio: text("bio"),
-	mfaEnabled: integer("mfa_enabled", { mode: "boolean" }).notNull().default(false),
-	createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
-	updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+	mfaEnabled: integer("mfa_enabled", { mode: "boolean" })
+		.notNull()
+		.default(false),
+	createdAt: integer("created_at", { mode: "timestamp" })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: integer("updated_at", { mode: "timestamp" })
+		.notNull()
+		.$defaultFn(() => new Date()),
 });
 
 /**

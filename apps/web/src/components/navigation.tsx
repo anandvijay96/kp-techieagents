@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { LayoutDashboard, LogOut, Rocket, Settings } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Rocket, User, Settings, LogOut, LayoutDashboard } from "lucide-react";
-import { ThemeToggle } from "./theme-toggle";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,15 +10,15 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { authClient } from "@/lib/auth-client";
+import { ThemeToggle } from "./theme-toggle";
 
 interface NavigationProps {
 	variant?: "landing" | "authenticated";
 	user?: {
 		name?: string | null;
 		email?: string | null;
-		role?: "ENGINEER" | "ENTERPRISE";
+		role?: "ENGINEER" | "ENTERPRISE" | "ADMIN";
 	} | null;
 }
 
@@ -33,37 +33,37 @@ export function Navigation({ variant = "landing", user }: NavigationProps) {
 	};
 
 	return (
-		<nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border">
-			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<div className="flex items-center justify-between h-16">
+		<nav className="fixed top-0 z-50 w-full border-border border-b bg-background/80 backdrop-blur-md">
+			<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+				<div className="flex h-16 items-center justify-between">
 					{/* Logo */}
 					<Link to="/" className="flex items-center gap-2">
-						<div className="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
-							<Rocket className="w-5 h-5 text-primary-foreground" />
+						<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
+							<Rocket className="h-5 w-5 text-primary-foreground" />
 						</div>
-						<span className="text-xl font-bold text-foreground">
+						<span className="font-bold text-foreground text-xl">
 							TechieAgents
 						</span>
 					</Link>
 
 					{/* Center Links - Only on landing */}
 					{variant === "landing" && (
-						<div className="hidden md:flex items-center gap-8">
+						<div className="hidden items-center gap-8 md:flex">
 							<Link
 								to="/agents"
-								className="text-muted-foreground hover:text-foreground transition"
+								className="text-muted-foreground transition hover:text-foreground"
 							>
 								Browse Agents
 							</Link>
 							<a
 								href="#features"
-								className="text-muted-foreground hover:text-foreground transition"
+								className="text-muted-foreground transition hover:text-foreground"
 							>
 								Features
 							</a>
 							<a
 								href="#pricing"
-								className="text-muted-foreground hover:text-foreground transition"
+								className="text-muted-foreground transition hover:text-foreground"
 							>
 								Pricing
 							</a>
@@ -78,16 +78,21 @@ export function Navigation({ variant = "landing", user }: NavigationProps) {
 							<>
 								<Link
 									to="/agents"
-									className="hidden md:inline text-sm text-muted-foreground hover:text-foreground transition"
+									className="hidden text-muted-foreground text-sm transition hover:text-foreground md:inline"
 								>
 									Browse
 								</Link>
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
-										<Button variant="ghost" className="relative h-10 w-10 rounded-full">
+										<Button
+											variant="ghost"
+											className="relative h-10 w-10 rounded-full"
+										>
 											<Avatar className="h-10 w-10">
 												<AvatarFallback className="bg-primary/10 text-primary">
-													{user.name?.substring(0, 2).toUpperCase() || user.email?.substring(0, 2).toUpperCase() || "U"}
+													{user.name?.substring(0, 2).toUpperCase() ||
+														user.email?.substring(0, 2).toUpperCase() ||
+														"U"}
 												</AvatarFallback>
 											</Avatar>
 										</Button>
@@ -95,16 +100,29 @@ export function Navigation({ variant = "landing", user }: NavigationProps) {
 									<DropdownMenuContent className="w-56" align="end">
 										<DropdownMenuLabel>
 											<div className="flex flex-col space-y-1">
-												<p className="text-sm font-medium leading-none">{user.name || "User"}</p>
-												<p className="text-xs leading-none text-muted-foreground">{user.email}</p>
-												<p className="text-xs leading-none text-muted-foreground">Role: {user.role}</p>
+												<p className="font-medium text-sm leading-none">
+													{user.name || "User"}
+												</p>
+												<p className="text-muted-foreground text-xs leading-none">
+													{user.email}
+												</p>
+												<p className="text-muted-foreground text-xs leading-none">
+													Role: {user.role}
+												</p>
 											</div>
 										</DropdownMenuLabel>
 										<DropdownMenuSeparator />
 										<DropdownMenuItem asChild>
-											<Link to="/dashboard" className="cursor-pointer">
+											<Link
+												to={user.role === "ADMIN" ? "/admin" : "/dashboard"}
+												className="cursor-pointer"
+											>
 												<LayoutDashboard className="mr-2 h-4 w-4" />
-												<span>Dashboard</span>
+												<span>
+													{user.role === "ADMIN"
+														? "Admin Dashboard"
+														: "Dashboard"}
+												</span>
 											</Link>
 										</DropdownMenuItem>
 										{user.role === "ENGINEER" && (
@@ -122,7 +140,10 @@ export function Navigation({ variant = "landing", user }: NavigationProps) {
 											</Link>
 										</DropdownMenuItem>
 										<DropdownMenuSeparator />
-										<DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
+										<DropdownMenuItem
+											onClick={handleSignOut}
+											className="cursor-pointer text-destructive"
+										>
 											<LogOut className="mr-2 h-4 w-4" />
 											<span>Sign Out</span>
 										</DropdownMenuItem>
@@ -133,7 +154,7 @@ export function Navigation({ variant = "landing", user }: NavigationProps) {
 							<>
 								<Link
 									to="/login"
-									className="text-sm text-muted-foreground hover:text-foreground transition"
+									className="text-muted-foreground text-sm transition hover:text-foreground"
 								>
 									Login
 								</Link>

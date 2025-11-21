@@ -1,19 +1,30 @@
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
+import {
+	createFileRoute,
+	Link,
+	redirect,
+	useNavigate,
+} from "@tanstack/react-router";
+import { zodValidator } from "@tanstack/zod-form-adapter";
+import { ArrowLeft, Plus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { z } from "zod";
 import { Navigation } from "@/components/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getUser } from "@/functions/get-user";
 import { useTRPC } from "@/utils/trpc";
-import { useForm } from "@tanstack/react-form";
-import { zodValidator } from "@tanstack/zod-form-adapter";
-import { z } from "zod";
-import { toast } from "sonner";
-import { ArrowLeft, Plus, X } from "lucide-react";
-import { useState, useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/dashboard/agents/edit/$id")({
 	component: EditAgentPage,
@@ -173,15 +184,15 @@ function EditAgentPage() {
 				}}
 			/>
 
-			<div className="container mx-auto px-4 pt-24 pb-12 max-w-4xl">
+			<div className="container mx-auto max-w-4xl px-4 pt-24 pb-12">
 				<div className="mb-8">
 					<Button asChild variant="ghost" size="sm" className="mb-4">
 						<Link to="/dashboard/agents">
-							<ArrowLeft className="w-4 h-4 mr-2" />
+							<ArrowLeft className="mr-2 h-4 w-4" />
 							Back to Agents
 						</Link>
 					</Button>
-					<h1 className="text-4xl font-bold mb-2">Edit Agent</h1>
+					<h1 className="mb-2 font-bold text-4xl">Edit Agent</h1>
 					<p className="text-muted-foreground">Update your agent information</p>
 				</div>
 
@@ -212,7 +223,7 @@ function EditAgentPage() {
 											onBlur={field.handleBlur}
 										/>
 										{field.state.meta.errors.length > 0 && (
-											<p className="text-sm text-destructive">
+											<p className="text-destructive text-sm">
 												{field.state.meta.errors[0]}
 											</p>
 										)}
@@ -224,7 +235,8 @@ function EditAgentPage() {
 								{(field) => (
 									<div className="space-y-2">
 										<Label htmlFor="description">
-											Short Description <span className="text-destructive">*</span>
+											Short Description{" "}
+											<span className="text-destructive">*</span>
 										</Label>
 										<Input
 											id="description"
@@ -233,11 +245,11 @@ function EditAgentPage() {
 											onChange={(e) => field.handleChange(e.target.value)}
 											onBlur={field.handleBlur}
 										/>
-										<p className="text-xs text-muted-foreground">
+										<p className="text-muted-foreground text-xs">
 											{field.state.value.length}/500 characters
 										</p>
 										{field.state.meta.errors.length > 0 && (
-											<p className="text-sm text-destructive">
+											<p className="text-destructive text-sm">
 												{field.state.meta.errors[0]}
 											</p>
 										)}
@@ -249,7 +261,8 @@ function EditAgentPage() {
 								{(field) => (
 									<div className="space-y-2">
 										<Label htmlFor="summary">
-											Detailed Summary <span className="text-destructive">*</span>
+											Detailed Summary{" "}
+											<span className="text-destructive">*</span>
 										</Label>
 										<textarea
 											id="summary"
@@ -259,11 +272,11 @@ function EditAgentPage() {
 											onChange={(e) => field.handleChange(e.target.value)}
 											onBlur={field.handleBlur}
 										/>
-										<p className="text-xs text-muted-foreground">
+										<p className="text-muted-foreground text-xs">
 											{field.state.value.length}/2000 characters
 										</p>
 										{field.state.meta.errors.length > 0 && (
-											<p className="text-sm text-destructive">
+											<p className="text-destructive text-sm">
 												{field.state.meta.errors[0]}
 											</p>
 										)}
@@ -291,25 +304,25 @@ function EditAgentPage() {
 												}}
 											/>
 											<Button type="button" onClick={handleAddTag}>
-												<Plus className="w-4 h-4" />
+												<Plus className="h-4 w-4" />
 											</Button>
 										</div>
-										<div className="flex flex-wrap gap-2 mt-2">
+										<div className="mt-2 flex flex-wrap gap-2">
 											{field.state.value.map((tag) => (
 												<Badge key={tag} variant="secondary" className="gap-1">
 													{tag}
 													<button
 														type="button"
 														onClick={() => handleRemoveTag(tag)}
-														className="hover:bg-destructive/20 rounded-full p-0.5"
+														className="rounded-full p-0.5 hover:bg-destructive/20"
 													>
-														<X className="w-3 h-3" />
+														<X className="h-3 w-3" />
 													</button>
 												</Badge>
 											))}
 										</div>
 										{field.state.meta.errors.length > 0 && (
-											<p className="text-sm text-destructive">
+											<p className="text-destructive text-sm">
 												{field.state.meta.errors[0]}
 											</p>
 										)}
@@ -330,7 +343,11 @@ function EditAgentPage() {
 												step="0.01"
 												value={field.state.value / 100}
 												onChange={(e) =>
-													field.handleChange(Math.round(parseFloat(e.target.value) * 100) || 0)
+													field.handleChange(
+														Math.round(
+															Number.parseFloat(e.target.value) * 100,
+														) || 0,
+													)
 												}
 												onBlur={field.handleBlur}
 											/>
@@ -340,11 +357,13 @@ function EditAgentPage() {
 							</form.Field>
 
 							<div className="border-t pt-6">
-								<h3 className="text-lg font-semibold mb-4">Optional Information</h3>
+								<h3 className="mb-4 font-semibold text-lg">
+									Optional Information
+								</h3>
 
 								<form.Field name="licenseName">
 									{(field) => (
-										<div className="space-y-2 mb-4">
+										<div className="mb-4 space-y-2">
 											<Label htmlFor="licenseName">License Name</Label>
 											<Input
 												id="licenseName"
@@ -358,7 +377,7 @@ function EditAgentPage() {
 
 								<form.Field name="githubUrl">
 									{(field) => (
-										<div className="space-y-2 mb-4">
+										<div className="mb-4 space-y-2">
 											<Label htmlFor="githubUrl">GitHub Repository URL</Label>
 											<Input
 												id="githubUrl"
@@ -387,8 +406,12 @@ function EditAgentPage() {
 						</CardContent>
 					</Card>
 
-					<div className="flex gap-4 mt-6">
-						<Button type="submit" size="lg" disabled={updateAgent.isPending || !form.state.isValid}>
+					<div className="mt-6 flex gap-4">
+						<Button
+							type="submit"
+							size="lg"
+							disabled={updateAgent.isPending || !form.state.isValid}
+						>
 							{updateAgent.isPending ? "Saving..." : "Save Changes"}
 						</Button>
 						<Button type="button" variant="outline" size="lg" asChild>

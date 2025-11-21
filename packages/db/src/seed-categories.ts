@@ -3,7 +3,7 @@
  * Run this to populate the categories table with initial data
  */
 
-import { db, categories } from "./index";
+import { categories, db } from "./index";
 
 const defaultCategories = [
 	{
@@ -84,7 +84,7 @@ async function seedCategories() {
 	try {
 		// Check if categories already exist
 		const existing = await db.select().from(categories).limit(1);
-		
+
 		if (existing.length > 0) {
 			console.log("⚠️  Categories already exist. Skipping seed.");
 			return;
@@ -93,7 +93,9 @@ async function seedCategories() {
 		// Insert default categories
 		await db.insert(categories).values(defaultCategories);
 
-		console.log(`✅ Successfully seeded ${defaultCategories.length} categories!`);
+		console.log(
+			`✅ Successfully seeded ${defaultCategories.length} categories!`,
+		);
 	} catch (error) {
 		console.error("❌ Error seeding categories:", error);
 		throw error;

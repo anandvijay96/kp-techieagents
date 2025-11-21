@@ -1,7 +1,6 @@
-import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { account, db, session, user, verification } from "@techieagents/db";
+import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { db } from "@techieagents/db";
-import { user, session, account, verification } from "@techieagents/db";
 
 /**
  * Better-Auth Configuration
@@ -23,7 +22,7 @@ export const auth = betterAuth<BetterAuthOptions>({
 			role: {
 				type: "string",
 				required: true,
-				defaultValue: "ENTERPRISE",
+				defaultValue: "ENGINEER",
 				input: true, // Allow role to be set during sign-up
 			},
 		},

@@ -1,8 +1,15 @@
-import { z } from "zod";
-import { router, protectedProcedure } from "../trpc";
-import { db, agents, user, agentMetrics, agentDownloads, agentViews } from "@techieagents/db";
-import { eq, sql, desc, and } from "drizzle-orm";
+import {
+	agentDownloads,
+	agentMetrics,
+	agents,
+	agentViews,
+	db,
+	user,
+} from "@techieagents/db";
 import { TRPCError } from "@trpc/server";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { z } from "zod";
+import { protectedProcedure, router } from "../trpc";
 
 /**
  * Admin Router
@@ -231,7 +238,7 @@ export const adminRouter = router({
 			z.object({
 				userId: z.string(),
 				role: z.enum(["ENGINEER", "ENTERPRISE", "ADMIN"]),
-			})
+			}),
 		)
 		.mutation(async ({ input, ctx }) => {
 			if (ctx.session.user.role !== "ADMIN") {

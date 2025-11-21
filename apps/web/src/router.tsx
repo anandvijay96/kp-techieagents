@@ -1,16 +1,16 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import Loader from "./components/loader";
 import "./index.css";
-import { routeTree } from "./routeTree.gen";
 import {
 	QueryCache,
 	QueryClient,
 	QueryClientProvider,
 } from "@tanstack/react-query";
+import type { AppRouter } from "@techieagents/api/routers/index";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "sonner";
-import type { AppRouter } from "@techieagents/api/routers/index";
+import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
 
 export const queryClient = new QueryClient({

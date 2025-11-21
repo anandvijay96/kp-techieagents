@@ -40,11 +40,11 @@ export function TextField({
 				maxLength={maxLength}
 			/>
 			{showCounter && maxLength && (
-				<p className="text-xs text-muted-foreground">
+				<p className="text-muted-foreground text-xs">
 					{value.length}/{maxLength} characters
 				</p>
 			)}
-			{error && <p className="text-sm text-destructive">{error}</p>}
+			{error && <p className="text-destructive text-sm">{error}</p>}
 		</div>
 	);
 }

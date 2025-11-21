@@ -1,5 +1,5 @@
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "@techieagents/api";
+import { createTRPCClient, httpBatchLink } from "@trpc/client";
 
 /**
  * tRPC Client for Frontend

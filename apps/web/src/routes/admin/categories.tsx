@@ -1,31 +1,31 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTRPC } from "@/utils/trpc";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+	AlertCircle,
+	Edit,
+	Eye,
+	EyeOff,
+	FolderOpen,
+	Loader2,
+	Plus,
+	Trash2,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-	DialogFooter,
-	DialogDescription,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
-import {
-	FolderOpen,
-	Plus,
-	Edit,
-	Trash2,
-	Eye,
-	EyeOff,
-	Loader2,
-	AlertCircle,
-} from "lucide-react";
-import { useState } from "react";
+import { useTRPC, useTRPCClient } from "@/utils/trpc";
 
 export const Route = createFileRoute("/admin/categories")({
 	component: CategoryManagementPage,
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/admin/categories")({
 
 function CategoryManagementPage() {
 	const trpc = useTRPC();
+	const client = useTRPCClient();
 	const queryClient = useQueryClient();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [editingCategory, setEditingCategory] = useState<any>(null);
@@ -40,22 +41,77 @@ function CategoryManagementPage() {
 
 	// Fetch all categories
 	const categoriesQuery = useQuery({
-		...trpc.categories.getAll.queryOptions(),
+		...trpc.categories.list.queryOptions(),
 	});
 
 	const categories = categoriesQuery.data || [];
 	const isLoading = categoriesQuery.isLoading;
+
+	// Create Category Mutation
+	const createCategoryMutation = useMutation({
+		mutationFn: async (name: string) => {
+			// Generate a simple slug from name
+			const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+			return await client.categories.create.mutate({
+				name,
+				slug,
+				icon: "folder", // Default icon
+				description: "New category",
+				showOnLanding: false,
+				showOnBrowse: true,
+				displayOrder: 0,
+			});
+		},
+		onSuccess: () => {
+			toast.success("Category created successfully!");
+			setNewCategoryName("");
+			setIsCreateOpen(false);
+			queryClient.invalidateQueries({ queryKey: trpc.categories.list.queryKey() });
+		},
+		onError: (error: any) => {
+			toast.error(error?.message || "Failed to create category");
+		},
+	});
+
+	// Update Category Mutation
+	const updateCategoryMutation = useMutation({
+		mutationFn: async (data: any) => {
+			return await client.categories.update.mutate({
+				id: data.id,
+				name: data.name,
+				// Only send fields that are present/changed
+			});
+		},
+		onSuccess: () => {
+			toast.success("Category updated successfully!");
+			setEditingCategory(null);
+			queryClient.invalidateQueries({ queryKey: trpc.categories.list.queryKey() });
+		},
+		onError: (error: any) => {
+			toast.error(error?.message || "Failed to update category");
+		},
+	});
+
+	// Delete Category Mutation
+	const deleteCategoryMutation = useMutation({
+		mutationFn: async (id: string) => {
+			return await client.categories.delete.mutate({ id });
+		},
+		onSuccess: () => {
+			toast.success("Category deleted successfully!");
+			queryClient.invalidateQueries({ queryKey: trpc.categories.list.queryKey() });
+		},
+		onError: (error: any) => {
+			toast.error(error?.message || "Failed to delete category");
+		},
+	});
 
 	const handleCreateCategory = () => {
 		if (!newCategoryName.trim()) {
 			toast.error("Category name is required");
 			return;
 		}
-
-		toast.success("Category created successfully!");
-		setNewCategoryName("");
-		setIsCreateOpen(false);
-		// Note: Create mutation would go here when implemented in admin router
+		createCategoryMutation.mutate(newCategoryName);
 	};
 
 	const handleEditCategory = (category: any) => {
@@ -64,17 +120,12 @@ function CategoryManagementPage() {
 
 	const handleUpdateCategory = () => {
 		if (!editingCategory) return;
-
-		toast.success("Category updated successfully!");
-		setEditingCategory(null);
-		// Note: Update mutation would go here
+		updateCategoryMutation.mutate(editingCategory);
 	};
 
 	const handleDeleteCategory = (categoryId: string) => {
 		if (!confirm("Are you sure you want to delete this category?")) return;
-
-		toast.success("Category deleted successfully!");
-		// Note: Delete mutation would go here
+		deleteCategoryMutation.mutate(categoryId);
 	};
 
 	return (
@@ -82,13 +133,15 @@ function CategoryManagementPage() {
 			{/* Page Header */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-3xl font-bold tracking-tight">Category Management</h1>
-					<p className="text-muted-foreground mt-2">
+					<h1 className="font-bold text-3xl tracking-tight">
+						Category Management
+					</h1>
+					<p className="mt-2 text-muted-foreground">
 						Manage agent categories and organization
 					</p>
 				</div>
 				<Button onClick={() => setIsCreateOpen(true)}>
-					<Plus className="w-4 h-4 mr-2" />
+					<Plus className="mr-2 h-4 w-4" />
 					Add Category
 				</Button>
 			</div>
@@ -97,31 +150,33 @@ function CategoryManagementPage() {
 			<div className="grid gap-4 md:grid-cols-3">
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Total Categories</CardTitle>
-						<FolderOpen className="w-4 h-4 text-muted-foreground" />
+						<CardTitle className="font-medium text-sm">
+							Total Categories
+						</CardTitle>
+						<FolderOpen className="h-4 w-4 text-muted-foreground" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{categories.length}</div>
+						<div className="font-bold text-2xl">{categories.length}</div>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Visible</CardTitle>
-						<Eye className="w-4 h-4 text-green-500" />
+						<CardTitle className="font-medium text-sm">Visible</CardTitle>
+						<Eye className="h-4 w-4 text-green-500" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">
+						<div className="font-bold text-2xl">
 							{categories.filter((c: any) => c.visible).length}
 						</div>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Hidden</CardTitle>
-						<EyeOff className="w-4 h-4 text-orange-500" />
+						<CardTitle className="font-medium text-sm">Hidden</CardTitle>
+						<EyeOff className="h-4 w-4 text-orange-500" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">
+						<div className="font-bold text-2xl">
 							{categories.filter((c: any) => !c.visible).length}
 						</div>
 					</CardContent>
@@ -131,7 +186,7 @@ function CategoryManagementPage() {
 			{/* Loading State */}
 			{isLoading && (
 				<div className="flex items-center justify-center py-20">
-					<Loader2 className="w-8 h-8 animate-spin text-primary" />
+					<Loader2 className="h-8 w-8 animate-spin text-primary" />
 					<p className="ml-3 text-muted-foreground">Loading categories...</p>
 				</div>
 			)}
@@ -140,14 +195,14 @@ function CategoryManagementPage() {
 			{!isLoading && categories.length === 0 && (
 				<Card>
 					<CardContent className="pt-6">
-						<div className="text-center py-12">
-							<FolderOpen className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-							<h3 className="text-lg font-semibold mb-2">No Categories Yet</h3>
-							<p className="text-muted-foreground mb-4">
+						<div className="py-12 text-center">
+							<FolderOpen className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
+							<h3 className="mb-2 font-semibold text-lg">No Categories Yet</h3>
+							<p className="mb-4 text-muted-foreground">
 								Create your first category to organize agents
 							</p>
 							<Button onClick={() => setIsCreateOpen(true)}>
-								<Plus className="w-4 h-4 mr-2" />
+								<Plus className="mr-2 h-4 w-4" />
 								Create Category
 							</Button>
 						</div>
@@ -166,23 +221,23 @@ function CategoryManagementPage() {
 							{categories.map((category: any) => (
 								<div
 									key={category.id}
-									className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+									className="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-accent/50"
 								>
-									<div className="flex items-center gap-4 flex-1">
-										<div className="p-2 rounded-full bg-primary/10">
-											<FolderOpen className="w-5 h-5 text-primary" />
+									<div className="flex flex-1 items-center gap-4">
+										<div className="rounded-full bg-primary/10 p-2">
+											<FolderOpen className="h-5 w-5 text-primary" />
 										</div>
 										<div className="flex-1">
 											<div className="flex items-center gap-2">
 												<h4 className="font-medium">{category.name}</h4>
 												{!category.visible && (
 													<Badge variant="secondary">
-														<EyeOff className="w-3 h-3 mr-1" />
+														<EyeOff className="mr-1 h-3 w-3" />
 														Hidden
 													</Badge>
 												)}
 											</div>
-											<p className="text-sm text-muted-foreground">
+											<p className="text-muted-foreground text-sm">
 												{category.description || "No description"}
 											</p>
 										</div>
@@ -193,7 +248,7 @@ function CategoryManagementPage() {
 											variant="outline"
 											onClick={() => handleEditCategory(category)}
 										>
-											<Edit className="w-4 h-4 mr-2" />
+											<Edit className="mr-2 h-4 w-4" />
 											Edit
 										</Button>
 										<Button
@@ -201,7 +256,7 @@ function CategoryManagementPage() {
 											variant="destructive"
 											onClick={() => handleDeleteCategory(category.id)}
 										>
-											<Trash2 className="w-4 h-4" />
+											<Trash2 className="h-4 w-4" />
 										</Button>
 									</div>
 								</div>
@@ -235,19 +290,23 @@ function CategoryManagementPage() {
 						<Button variant="outline" onClick={() => setIsCreateOpen(false)}>
 							Cancel
 						</Button>
-						<Button onClick={handleCreateCategory}>Create Category</Button>
+						<Button onClick={handleCreateCategory} disabled={createCategoryMutation.isPending}>
+							{createCategoryMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+							Create Category
+						</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
 
 			{/* Edit Category Dialog */}
-			<Dialog open={!!editingCategory} onOpenChange={() => setEditingCategory(null)}>
+			<Dialog
+				open={!!editingCategory}
+				onOpenChange={() => setEditingCategory(null)}
+			>
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle>Edit Category</DialogTitle>
-						<DialogDescription>
-							Update category details
-						</DialogDescription>
+						<DialogDescription>Update category details</DialogDescription>
 					</DialogHeader>
 					{editingCategory && (
 						<div className="space-y-4 py-4">
@@ -257,7 +316,10 @@ function CategoryManagementPage() {
 									id="edit-name"
 									value={editingCategory.name}
 									onChange={(e) =>
-										setEditingCategory({ ...editingCategory, name: e.target.value })
+										setEditingCategory({
+											...editingCategory,
+											name: e.target.value,
+										})
 									}
 								/>
 							</div>
@@ -267,7 +329,10 @@ function CategoryManagementPage() {
 						<Button variant="outline" onClick={() => setEditingCategory(null)}>
 							Cancel
 						</Button>
-						<Button onClick={handleUpdateCategory}>Update Category</Button>
+						<Button onClick={handleUpdateCategory} disabled={updateCategoryMutation.isPending}>
+							{updateCategoryMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+							Update Category
+						</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

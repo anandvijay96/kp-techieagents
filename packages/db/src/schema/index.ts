@@ -3,11 +3,10 @@
  * Exports all schema definitions and relations
  */
 
+export * from "./agents";
+export * from "./audit-logs";
 // Better-Auth tables
 export * from "./auth";
-
+export * from "./categories";
 // Application tables
 export * from "./users";
-export * from "./agents";
-export * from "./categories";
-export * from "./audit-logs";

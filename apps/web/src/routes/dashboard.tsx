@@ -1,15 +1,28 @@
-import { getUser } from "@/functions/get-user";
-import { createFileRoute, redirect, Outlet } from "@tanstack/react-router";
-import { Navigation } from "@/components/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatsCard } from "@/components/dashboard/stats-card";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import {
+	DollarSign,
+	Download,
+	Eye,
+	Loader2,
+	Package,
+	TrendingUp,
+} from "lucide-react";
+import { ActivityFeed } from "@/components/dashboard/activity-feed";
 import { DownloadsChart } from "@/components/dashboard/downloads-chart";
 import { PerformanceTable } from "@/components/dashboard/performance-table";
-import { ActivityFeed } from "@/components/dashboard/activity-feed";
-import { useTRPC } from "@/utils/trpc";
-import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, Download, Eye, DollarSign, Package, Loader2 } from "lucide-react";
+import { StatsCard } from "@/components/dashboard/stats-card";
+import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
+import { getUser } from "@/functions/get-user";
+import { useTRPC } from "@/utils/trpc";
 
 export const Route = createFileRoute("/dashboard")({
 	component: RouteComponent,
@@ -30,10 +43,11 @@ function RouteComponent() {
 	const { session } = Route.useRouteContext();
 	const trpc = useTRPC();
 	const isEngineer = session?.user.role === "ENGINEER";
-	
+
 	// Check if we're on a child route (e.g., /dashboard/agents/new)
 	// If so, render only the child route via Outlet
-	const isChildRoute = typeof window !== 'undefined' && window.location.pathname !== "/dashboard";
+	const isChildRoute =
+		typeof window !== "undefined" && window.location.pathname !== "/dashboard";
 
 	// Fetch analytics data for engineers
 	const dashboardStats = useQuery({
@@ -80,16 +94,18 @@ function RouteComponent() {
 			/>
 			<div className="container mx-auto px-4 pt-24 pb-12">
 				{/* Header */}
-				<div className="flex items-center justify-between mb-8">
+				<div className="mb-8 flex items-center justify-between">
 					<div>
-						<h1 className="text-4xl font-bold mb-2">Dashboard</h1>
+						<h1 className="mb-2 font-bold text-4xl">Dashboard</h1>
 						<p className="text-muted-foreground">
 							Welcome back, {session?.user.name || session?.user.email}
 						</p>
 					</div>
 					{isEngineer && (
-						<Button onClick={() => window.location.href = "/dashboard/agents"}>
-							<Package className="w-4 h-4 mr-2" />
+						<Button
+							onClick={() => (window.location.href = "/dashboard/agents")}
+						>
+							<Package className="mr-2 h-4 w-4" />
 							Manage Agents
 						</Button>
 					)}
@@ -101,15 +117,17 @@ function RouteComponent() {
 						{/* Loading State */}
 						{isLoading && (
 							<div className="flex items-center justify-center py-12">
-								<Loader2 className="w-8 h-8 animate-spin text-primary" />
-								<p className="ml-3 text-muted-foreground">Loading analytics...</p>
+								<Loader2 className="h-8 w-8 animate-spin text-primary" />
+								<p className="ml-3 text-muted-foreground">
+									Loading analytics...
+								</p>
 							</div>
 						)}
 
 						{/* Stats Grid */}
 						{!isLoading && stats && (
 							<>
-								<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
+								<div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
 									<StatsCard
 										title="Total Downloads"
 										value={stats.totalDownloads}
@@ -141,7 +159,7 @@ function RouteComponent() {
 								</div>
 
 								{/* Charts and Tables Row */}
-								<div className="grid gap-6 lg:grid-cols-2 mb-8">
+								<div className="mb-8 grid gap-6 lg:grid-cols-2">
 									{/* Downloads Chart */}
 									<Card>
 										<CardHeader>
@@ -151,7 +169,7 @@ function RouteComponent() {
 										<CardContent>
 											{downloadTrend.isLoading ? (
 												<div className="flex items-center justify-center py-8">
-													<Loader2 className="w-6 h-6 animate-spin text-primary" />
+													<Loader2 className="h-6 w-6 animate-spin text-primary" />
 												</div>
 											) : (
 												<DownloadsChart data={downloadTrend.data || []} />
@@ -163,12 +181,14 @@ function RouteComponent() {
 									<Card>
 										<CardHeader>
 											<CardTitle>Recent Activity</CardTitle>
-											<CardDescription>Latest downloads and purchases</CardDescription>
+											<CardDescription>
+												Latest downloads and purchases
+											</CardDescription>
 										</CardHeader>
 										<CardContent>
 											{recentActivity.isLoading ? (
 												<div className="flex items-center justify-center py-8">
-													<Loader2 className="w-6 h-6 animate-spin text-primary" />
+													<Loader2 className="h-6 w-6 animate-spin text-primary" />
 												</div>
 											) : (
 												<ActivityFeed activities={recentActivity.data || []} />
@@ -181,12 +201,14 @@ function RouteComponent() {
 								<Card>
 									<CardHeader>
 										<CardTitle>Agent Performance</CardTitle>
-										<CardDescription>Overview of all your published agents</CardDescription>
+										<CardDescription>
+											Overview of all your published agents
+										</CardDescription>
 									</CardHeader>
 									<CardContent>
 										{agentPerformance.isLoading ? (
 											<div className="flex items-center justify-center py-8">
-												<Loader2 className="w-6 h-6 animate-spin text-primary" />
+												<Loader2 className="h-6 w-6 animate-spin text-primary" />
 											</div>
 										) : (
 											<PerformanceTable data={agentPerformance.data || []} />
@@ -204,21 +226,27 @@ function RouteComponent() {
 						<Card>
 							<CardHeader>
 								<CardTitle>Welcome Back</CardTitle>
-								<CardDescription>Hello, {session?.user.name || session?.user.email}</CardDescription>
+								<CardDescription>
+									Hello, {session?.user.name || session?.user.email}
+								</CardDescription>
 							</CardHeader>
 							<CardContent>
-								<p className="text-sm text-muted-foreground">
-									Role: <span className="font-semibold">{session?.user.role}</span>
+								<p className="text-muted-foreground text-sm">
+									Role:{" "}
+									<span className="font-semibold">{session?.user.role}</span>
 								</p>
 							</CardContent>
 						</Card>
-						<Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => window.location.href = "/agents"}>
+						<Card
+							className="cursor-pointer transition-shadow hover:shadow-lg"
+							onClick={() => (window.location.href = "/agents")}
+						>
 							<CardHeader>
 								<CardTitle>Browse Agents</CardTitle>
 								<CardDescription>Discover AI solutions</CardDescription>
 							</CardHeader>
 							<CardContent>
-								<p className="text-sm text-muted-foreground">
+								<p className="text-muted-foreground text-sm">
 									Find and purchase AI agents
 								</p>
 							</CardContent>

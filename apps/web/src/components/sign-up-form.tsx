@@ -1,8 +1,8 @@
-import { authClient } from "@/lib/auth-client";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import z from "zod";
+import { authClient } from "@/lib/auth-client";
 import Loader from "./loader";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -61,8 +61,8 @@ export default function SignUpForm() {
 	}
 
 	return (
-		<div className="mx-auto w-full mt-10 max-w-md p-6">
-			<h1 className="mb-6 text-center text-3xl font-bold">Create Account</h1>
+		<div className="mx-auto mt-10 w-full max-w-md p-6">
+			<h1 className="mb-6 text-center font-bold text-3xl">Create Account</h1>
 
 			<form
 				onSubmit={(e) => {
@@ -150,8 +150,12 @@ export default function SignUpForm() {
 									name={field.name}
 									value={field.state.value}
 									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value as "ENGINEER" | "ENTERPRISE")}
-									className="w-full px-3 py-2 border border-input rounded-md bg-background"
+									onChange={(e) =>
+										field.handleChange(
+											e.target.value as "ENGINEER" | "ENTERPRISE",
+										)
+									}
+									className="w-full rounded-md border border-input bg-background px-3 py-2"
 								>
 									<option value="ENGINEER">Engineer (Selling Agents)</option>
 									<option value="ENTERPRISE">Enterprise (Buying Agents)</option>

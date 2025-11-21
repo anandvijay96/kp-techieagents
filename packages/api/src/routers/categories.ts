@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../trpc";
-import { db, categories } from "@techieagents/db";
-import { eq, asc } from "drizzle-orm";
+import { categories, db } from "@techieagents/db";
 import { TRPCError } from "@trpc/server";
+import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
+import { protectedProcedure, publicProcedure, router } from "../trpc";
 
 /**
  * Categories Router
@@ -15,15 +15,17 @@ export const categoriesRouter = router({
 	 */
 	list: publicProcedure
 		.input(
-			z.object({
-				onlyLanding: z.boolean().optional(),
-				onlyBrowse: z.boolean().optional(),
-			}).optional()
+			z
+				.object({
+					onlyLanding: z.boolean().optional(),
+					onlyBrowse: z.boolean().optional(),
+				})
+				.optional(),
 		)
 		.query(async ({ input }) => {
 			const { onlyLanding, onlyBrowse } = input || {};
 
-			let query = db
+			const query = db
 				.select()
 				.from(categories)
 				.orderBy(asc(categories.displayOrder));
@@ -32,11 +34,11 @@ export const categoriesRouter = router({
 			let results = await query;
 
 			if (onlyLanding) {
-				results = results.filter(cat => cat.showOnLanding);
+				results = results.filter((cat) => cat.showOnLanding);
 			}
 
 			if (onlyBrowse) {
-				results = results.filter(cat => cat.showOnBrowse);
+				results = results.filter((cat) => cat.showOnBrowse);
 			}
 
 			return results;
@@ -66,16 +68,21 @@ export const categoriesRouter = router({
 	 * Create a new category (admin only)
 	 */
 	create: protectedProcedure
-		.input(z.object({
-			name: z.string().min(2).max(50),
-			slug: z.string().min(2).max(50),
-			description: z.string().optional(),
-			icon: z.string(),
-			color: z.string().regex(/^#[0-9A-F]{6}$/i).optional(),
-			showOnLanding: z.boolean().default(false),
-			showOnBrowse: z.boolean().default(true),
-			displayOrder: z.number().int().min(0).default(0),
-		}))
+		.input(
+			z.object({
+				name: z.string().min(2).max(50),
+				slug: z.string().min(2).max(50),
+				description: z.string().optional(),
+				icon: z.string(),
+				color: z
+					.string()
+					.regex(/^#[0-9A-F]{6}$/i)
+					.optional(),
+				showOnLanding: z.boolean().default(false),
+				showOnBrowse: z.boolean().default(true),
+				displayOrder: z.number().int().min(0).default(0),
+			}),
+		)
 		.mutation(async ({ input, ctx }) => {
 			// Check if user is ADMIN (we'll add this role later)
 			// For now, only allow certain users
@@ -109,17 +116,22 @@ export const categoriesRouter = router({
 	 * Update a category (admin only)
 	 */
 	update: protectedProcedure
-		.input(z.object({
-			id: z.string().uuid(),
-			name: z.string().min(2).max(50).optional(),
-			slug: z.string().min(2).max(50).optional(),
-			description: z.string().optional(),
-			icon: z.string().optional(),
-			color: z.string().regex(/^#[0-9A-F]{6}$/i).optional(),
-			showOnLanding: z.boolean().optional(),
-			showOnBrowse: z.boolean().optional(),
-			displayOrder: z.number().int().min(0).optional(),
-		}))
+		.input(
+			z.object({
+				id: z.string().uuid(),
+				name: z.string().min(2).max(50).optional(),
+				slug: z.string().min(2).max(50).optional(),
+				description: z.string().optional(),
+				icon: z.string().optional(),
+				color: z
+					.string()
+					.regex(/^#[0-9A-F]{6}$/i)
+					.optional(),
+				showOnLanding: z.boolean().optional(),
+				showOnBrowse: z.boolean().optional(),
+				displayOrder: z.number().int().min(0).optional(),
+			}),
+		)
 		.mutation(async ({ input, ctx }) => {
 			if ((ctx.session.user as any).role !== "ADMIN") {
 				throw new TRPCError({

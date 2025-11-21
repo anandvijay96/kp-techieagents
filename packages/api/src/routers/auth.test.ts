@@ -1,17 +1,17 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { auth } from "@techieagents/auth";
 import { db, userProfile } from "@techieagents/db";
 import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 /**
  * Authentication API Tests
- * 
+ *
  * These tests validate the Better-Auth integration and auth flows.
- * 
+ *
  * Prerequisites:
  * - PostgreSQL running (via Docker)
  * - Database migrations applied: bun run db:push
- * 
+ *
  * Run: bun test packages/api/src/routers/auth.test.ts
  */
 
@@ -179,7 +179,7 @@ describe("Authentication Flow", () => {
 describe("Auth Utilities", () => {
 	it("should validate email format", () => {
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-		
+
 		expect("user@example.com").toMatch(emailRegex);
 		expect("user.name+tag@example.co.uk").toMatch(emailRegex);
 		expect("invalid-email").not.toMatch(emailRegex);

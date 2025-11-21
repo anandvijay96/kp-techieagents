@@ -1,20 +1,20 @@
 /**
  * Script to create an admin user for TechieAgents platform
- * 
+ *
  * Usage:
  *   bun run scripts/create-admin-user.ts
- * 
+ *
  * This will create an admin user with the following credentials:
  *   Email: admin@techieagents.com
  *   Password: Admin@TechieAgents2025!
  *   Role: ADMIN
- * 
+ *
  * IMPORTANT: Change the password after first login!
  */
 
+import { eq } from "drizzle-orm";
 import { db } from "../packages/db/src/index";
 import { user } from "../packages/db/src/schema/auth";
-import { eq } from "drizzle-orm";
 
 const ADMIN_EMAIL = "admin@techieagents.com";
 const ADMIN_PASSWORD = "Admin@TechieAgents2025!";
@@ -47,34 +47,46 @@ async function createAdminUser() {
 				console.log("✅ Role updated to ADMIN!\n");
 			}
 
-			console.log("ℹ️  Admin user exists. Use Better-Auth to set/reset password.\n");
+			console.log("\n⚠️  User exists. You can now login with:");
+			console.log(`   Email: ${ADMIN_EMAIL}`);
+			console.log(`   Password: ${ADMIN_PASSWORD}\n`);
 			return;
 		}
 
-		// Create admin user
-		console.log("👤 Creating user record...");
-		const [newAdmin] = await db
-			.insert(user)
-			.values({
-				id: crypto.randomUUID(),
+		// Create admin user using Better-Auth API
+		console.log("👤 Creating admin user via Better-Auth...");
+		
+		// Use Better-Auth's signup API to create user properly
+		const { auth } = await import("../packages/auth/src/index");
+		
+		const result = await auth.api.signUpEmail({
+			body: {
 				email: ADMIN_EMAIL,
-				emailVerified: true,
+				password: ADMIN_PASSWORD,
 				name: ADMIN_NAME,
+				// Pass role as additional field
 				role: "ADMIN",
-				createdAt: new Date(),
-				updatedAt: new Date(),
-			})
-			.returning();
+			},
+		});
+
+		if (!result || !result.user) {
+			throw new Error("Failed to create admin user via Better-Auth");
+		}
+
+		// Update the role to ADMIN (in case additionalFields didn't work)
+		await db
+			.update(user)
+			.set({ role: "ADMIN", updatedAt: new Date() })
+			.where(eq(user.id, result.user.id));
 
 		console.log("\n✅ Admin user created successfully!\n");
 		console.log("📋 Credentials:");
 		console.log(`   Email:    ${ADMIN_EMAIL}`);
 		console.log(`   Password: ${ADMIN_PASSWORD}`);
-		console.log(`   Role:     ADMIN`);
-		console.log(`   ID:       ${newAdmin.id}\n`);
+		console.log("   Role:     ADMIN");
+		console.log(`   ID:       ${result.user.id}\n`);
 		console.log("⚠️  IMPORTANT: Change this password after first login!\n");
 		console.log("🔗 Login at: http://localhost:3001/login\n");
-
 	} catch (error) {
 		console.error("❌ Error creating admin user:", error);
 		process.exit(1);

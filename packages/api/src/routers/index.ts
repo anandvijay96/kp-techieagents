@@ -1,8 +1,8 @@
 import { protectedProcedure, publicProcedure, router } from "../index";
-import { agentsRouter } from "./agents";
-import { categoriesRouter } from "./categories";
-import { analyticsRouter } from "./analytics-simple";
 import { adminRouter } from "./admin";
+import { agentsRouter } from "./agents";
+import { analyticsRouter } from "./analytics-simple";
+import { categoriesRouter } from "./categories";
 
 export const appRouter = router({
 	healthCheck: publicProcedure.query(() => {

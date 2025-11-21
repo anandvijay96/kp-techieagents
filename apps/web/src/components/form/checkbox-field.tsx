@@ -1,5 +1,5 @@
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 interface CheckboxFieldProps {
 	label: string;
@@ -20,19 +20,13 @@ export function CheckboxField({
 }: CheckboxFieldProps) {
 	return (
 		<div className="flex items-start space-x-3">
-			<Checkbox
-				checked={checked}
-				onCheckedChange={onChange}
-				onBlur={onBlur}
-			/>
+			<Checkbox checked={checked} onCheckedChange={onChange} onBlur={onBlur} />
 			<div className="space-y-1 leading-none">
-				<Label className="cursor-pointer">
-					{label}
-				</Label>
+				<Label className="cursor-pointer">{label}</Label>
 				{description && (
-					<p className="text-sm text-muted-foreground">{description}</p>
+					<p className="text-muted-foreground text-sm">{description}</p>
 				)}
-				{error && <p className="text-sm text-destructive">{error}</p>}
+				{error && <p className="text-destructive text-sm">{error}</p>}
 			</div>
 		</div>
 	);

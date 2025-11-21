@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, pgEnum } from "drizzle-orm/pg-core";
+import { jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { user } from "./user";
 
 export const auditActionEnum = pgEnum("audit_action", [
@@ -7,7 +7,7 @@ export const auditActionEnum = pgEnum("audit_action", [
 	"USER_LOGOUT",
 	"USER_REGISTER",
 	"USER_ROLE_CHANGED",
-	
+
 	// Agent actions
 	"AGENT_CREATED",
 	"AGENT_UPDATED",
@@ -16,20 +16,22 @@ export const auditActionEnum = pgEnum("audit_action", [
 	"AGENT_REJECTED",
 	"AGENT_PUBLISHED",
 	"AGENT_UNPUBLISHED",
-	
+
 	// Admin actions
 	"CATEGORY_CREATED",
 	"CATEGORY_UPDATED",
 	"CATEGORY_DELETED",
 	"SETTINGS_UPDATED",
-	
+
 	// Downloads & Views
 	"AGENT_DOWNLOADED",
 	"AGENT_VIEWED",
 ]);
 
 export const auditLogs = pgTable("audit_logs", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	id: text("id")
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
 	action: auditActionEnum("action").notNull(),
 	userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
 	targetId: text("target_id"), // ID of the affected resource (agent, category, etc.)

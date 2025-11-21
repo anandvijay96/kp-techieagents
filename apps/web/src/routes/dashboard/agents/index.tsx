@@ -1,14 +1,29 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import {
+	BarChart3,
+	CheckCircle2,
+	Edit,
+	Eye,
+	EyeOff,
+	FileText,
+	Plus,
+	Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
 import { Navigation } from "@/components/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import { getUser } from "@/functions/get-user";
 import { useTRPC } from "@/utils/trpc";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { Plus, Edit, Trash2, Eye, EyeOff, BarChart3, FileText, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard/agents/")({
 	component: AgentsListPage,
@@ -31,8 +46,14 @@ function AgentsListPage() {
 	const trpc = useTRPC();
 
 	// Only run queries on client side
-	const myAgents = typeof window !== 'undefined' ? useQuery(trpc.agents.myAgents.queryOptions()) : { data: [], isLoading: true };
-	const stats = typeof window !== 'undefined' ? useQuery(trpc.agents.getStats.queryOptions()) : { data: null, isLoading: true };
+	const myAgents =
+		typeof window !== "undefined"
+			? useQuery(trpc.agents.myAgents.queryOptions())
+			: { data: [], isLoading: true };
+	const stats =
+		typeof window !== "undefined"
+			? useQuery(trpc.agents.getStats.queryOptions())
+			: { data: null, isLoading: true };
 
 	const deleteAgent = useMutation({
 		mutationFn: async (id: string) => {
@@ -54,7 +75,9 @@ function AgentsListPage() {
 		},
 		onSuccess: (data: any) => {
 			toast.success(
-				data.agent.published ? "Agent published successfully" : "Agent unpublished",
+				data.agent.published
+					? "Agent published successfully"
+					: "Agent unpublished",
 			);
 			myAgents.refetch();
 			stats.refetch();
@@ -87,16 +110,16 @@ function AgentsListPage() {
 
 			<div className="container mx-auto px-4 pt-24 pb-12">
 				{/* Header */}
-				<div className="flex items-center justify-between mb-8">
+				<div className="mb-8 flex items-center justify-between">
 					<div>
-						<h1 className="text-4xl font-bold mb-2">My Agents</h1>
+						<h1 className="mb-2 font-bold text-4xl">My Agents</h1>
 						<p className="text-muted-foreground">
 							Manage your AI agents and track performance
 						</p>
 					</div>
 					<Button asChild size="lg" className="gap-2">
 						<Link to="/dashboard/agents/new">
-							<Plus className="w-4 h-4" />
+							<Plus className="h-4 w-4" />
 							Create Agent
 						</Link>
 					</Button>
@@ -104,7 +127,7 @@ function AgentsListPage() {
 
 				{/* Stats Cards */}
 				{stats.data && (
-					<div className="grid gap-6 md:grid-cols-3 mb-8">
+					<div className="mb-8 grid gap-6 md:grid-cols-3">
 						<motion.div
 							initial={{ opacity: 0, y: 20 }}
 							animate={{ opacity: 1, y: 0 }}
@@ -112,11 +135,13 @@ function AgentsListPage() {
 						>
 							<Card>
 								<CardHeader className="flex flex-row items-center justify-between pb-2">
-									<CardTitle className="text-sm font-medium">Total Agents</CardTitle>
-									<BarChart3 className="w-4 h-4 text-muted-foreground" />
+									<CardTitle className="font-medium text-sm">
+										Total Agents
+									</CardTitle>
+									<BarChart3 className="h-4 w-4 text-muted-foreground" />
 								</CardHeader>
 								<CardContent>
-									<div className="text-3xl font-bold">{stats.data.total}</div>
+									<div className="font-bold text-3xl">{stats.data.total}</div>
 								</CardContent>
 							</Card>
 						</motion.div>
@@ -128,11 +153,15 @@ function AgentsListPage() {
 						>
 							<Card>
 								<CardHeader className="flex flex-row items-center justify-between pb-2">
-									<CardTitle className="text-sm font-medium">Published</CardTitle>
-									<CheckCircle2 className="w-4 h-4 text-green-500" />
+									<CardTitle className="font-medium text-sm">
+										Published
+									</CardTitle>
+									<CheckCircle2 className="h-4 w-4 text-green-500" />
 								</CardHeader>
 								<CardContent>
-									<div className="text-3xl font-bold">{stats.data.published}</div>
+									<div className="font-bold text-3xl">
+										{stats.data.published}
+									</div>
 								</CardContent>
 							</Card>
 						</motion.div>
@@ -144,11 +173,11 @@ function AgentsListPage() {
 						>
 							<Card>
 								<CardHeader className="flex flex-row items-center justify-between pb-2">
-									<CardTitle className="text-sm font-medium">Drafts</CardTitle>
-									<FileText className="w-4 h-4 text-muted-foreground" />
+									<CardTitle className="font-medium text-sm">Drafts</CardTitle>
+									<FileText className="h-4 w-4 text-muted-foreground" />
 								</CardHeader>
 								<CardContent>
-									<div className="text-3xl font-bold">{stats.data.drafts}</div>
+									<div className="font-bold text-3xl">{stats.data.drafts}</div>
 								</CardContent>
 							</Card>
 						</motion.div>
@@ -158,7 +187,7 @@ function AgentsListPage() {
 				{/* Agents List */}
 				<div className="space-y-4">
 					{myAgents.isLoading && (
-						<div className="text-center py-12">
+						<div className="py-12 text-center">
 							<p className="text-muted-foreground">Loading agents...</p>
 						</div>
 					)}
@@ -166,11 +195,13 @@ function AgentsListPage() {
 					{myAgents.data && myAgents.data.length === 0 && (
 						<Card>
 							<CardContent className="flex flex-col items-center justify-center py-12">
-								<p className="text-muted-foreground mb-4">
+								<p className="mb-4 text-muted-foreground">
 									You haven't created any agents yet
 								</p>
 								<Button asChild>
-									<Link to="/dashboard/agents/new">Create Your First Agent</Link>
+									<Link to="/dashboard/agents/new">
+										Create Your First Agent
+									</Link>
 								</Button>
 							</CardContent>
 						</Card>
@@ -184,13 +215,17 @@ function AgentsListPage() {
 								animate={{ opacity: 1, y: 0 }}
 								transition={{ delay: idx * 0.05 }}
 							>
-								<Card className="hover:shadow-lg transition-shadow">
+								<Card className="transition-shadow hover:shadow-lg">
 									<CardHeader>
 										<div className="flex items-start justify-between">
 											<div className="flex-1">
-												<div className="flex items-center gap-2 mb-2">
-													<CardTitle className="text-xl">{agent.name}</CardTitle>
-													<Badge variant={agent.published ? "default" : "secondary"}>
+												<div className="mb-2 flex items-center gap-2">
+													<CardTitle className="text-xl">
+														{agent.name}
+													</CardTitle>
+													<Badge
+														variant={agent.published ? "default" : "secondary"}
+													>
 														{agent.published ? "Published" : "Draft"}
 													</Badge>
 													{agent.price > 0 && (
@@ -204,7 +239,11 @@ function AgentsListPage() {
 												</CardDescription>
 												<div className="flex flex-wrap gap-2">
 													{agent.tags.map((tag) => (
-														<Badge key={tag} variant="outline" className="text-xs">
+														<Badge
+															key={tag}
+															variant="outline"
+															className="text-xs"
+														>
 															{tag}
 														</Badge>
 													))}
@@ -219,7 +258,7 @@ function AgentsListPage() {
 													to="/dashboard/agents/edit/$id"
 													params={{ id: agent.id }}
 												>
-													<Edit className="w-4 h-4 mr-2" />
+													<Edit className="mr-2 h-4 w-4" />
 													Edit
 												</Link>
 											</Button>
@@ -231,12 +270,12 @@ function AgentsListPage() {
 											>
 												{agent.published ? (
 													<>
-														<EyeOff className="w-4 h-4 mr-2" />
+														<EyeOff className="mr-2 h-4 w-4" />
 														Unpublish
 													</>
 												) : (
 													<>
-														<Eye className="w-4 h-4 mr-2" />
+														<Eye className="mr-2 h-4 w-4" />
 														Publish
 													</>
 												)}
@@ -248,7 +287,7 @@ function AgentsListPage() {
 												onClick={() => handleDelete(agent.id, agent.name)}
 												disabled={deleteAgent.isPending}
 											>
-												<Trash2 className="w-4 h-4 mr-2" />
+												<Trash2 className="mr-2 h-4 w-4" />
 												Delete
 											</Button>
 										</div>
